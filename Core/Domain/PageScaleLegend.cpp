@@ -9,7 +9,8 @@
 // scales; then exactly those value bytes are replaced.
 //
 // Known differences from expat (addendum of SS-10; no OST writer produces such a document, the direction is pinned by test_page_scale_legend_fuzz.cpp):
-//  (1) a DOCTYPE is refused (expat accepts it): Set Scale on such a page is refused where Windows would rewrite it (fails closed);
+//  (1) a DOCTYPE is refused (expat accepts it): Set Scale on such a page is refused (fails closed). No longer a difference from WINDOWS since 6ee4760c (parity pass 4):
+//      legend_position.py reads the legend with xml_documents.parse_xml_text, which refuses every DOCTYPE too;
 //  (2) a damaged XML declaration is accepted (only `<?xml`, a blank and `?>` are looked for; expat checks version / encoding / standalone);
 //  (3) a name with a colon is accepted (expat refuses an unbound prefix);
 //  (4) a default namespace (xmlns="...") is ignored: Windows refuses the root and leaves a namespaced Legend alone, the scanner rewrites both.

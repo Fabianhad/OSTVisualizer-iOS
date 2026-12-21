@@ -18,7 +18,7 @@
 namespace ost_import
 {
     PythonIntLimitError::PythonIntLimitError(size_t digits)
-        : std::runtime_error("Exceeds the limit (4300 digits) for integer string conversion: value has " + std::to_string(digits) +
+        : std::runtime_error(std::string(kIntDigitLimitErrorPrefix) + ": value has " + std::to_string(digits) +
                              " digits; use sys.set_int_max_str_digits() to increase the limit")
     {
     }

@@ -634,7 +634,6 @@ namespace ost_import
 
             void prolog()
             {
-                bool seen_doctype = false;
                 const size_t first = pos_;
                 for (;;)
                 {
@@ -655,13 +654,7 @@ namespace ost_import
                         continue;
                     }
                     if (match("<!DOCTYPE"))
-                    {
-                        if (seen_doctype)
-                            fail(MSG_SYNTAX);
-                        seen_doctype = true;
-                        doctype();
-                        continue;
-                    }
+                        doctype(); // never returns: every document type declaration is refused
                     if (match("<!"))
                         fail(MSG_SYNTAX);
                     return; // the root element
@@ -955,17 +948,21 @@ namespace ost_import
                 }
             }
 
-            // <!DOCTYPE name [ExternalID] ['[' internal subset ']'] '>' with expat's token-by-token leniency about the white
-            // space between the parts. Only an internal subset without declarations is supported.
-            void doctype()
+            // <!DOCTYPE name [ExternalID] then '[' or '>'. Windows refuses EVERY document type declaration since 6ee4760c
+            // (infrastructure/mdb/xml_documents.py: the tree builder's doctype() raises ET.ParseError("XML with a DOCTYPE is refused:
+            // <name>")). expat calls it when it reaches the '[' of the internal subset or the closing '>', i.e. after the name and the
+            // external id were read with expat's token-by-token leniency about the white space between the parts: a declaration that
+            // is malformed before that point fails with its expat message, every other one with the Windows text (no position). The
+            // internal subset is never read, so no entity is ever defined or expanded.
+            [[noreturn]] void doctype()
             {
                 skip(9); // "<!DOCTYPE"
                 if (!is_space(cp_))
                     fail(cp_ == CP_EOF ? MSG_NO_ELEMENT : MSG_INVALID_TOKEN);
                 skip_space();
                 const size_t name_offset = pos_;
+                std::string name; // a Name token, then the namespace rules for its colon
                 {
-                    std::string name; // a Name token, then the namespace rules for its colon
                     int colons = 0;
                     bool last_colon = false;
                     if (name_start(cp_) || cp_ == ':')
@@ -992,7 +989,6 @@ namespace ost_import
                         fail_at(name_offset, MSG_SYNTAX);
                 }
                 skip_space();
-                bool external = false;
                 if (name_start(cp_))
                 {
                     const size_t keyword_offset = pos_;
@@ -1000,7 +996,6 @@ namespace ost_import
                     prolog_token_end(false);
                     if (keyword == "SYSTEM")
                     {
-                        external = true;
                         skip_space();
                         if (cp_ != '"' && cp_ != '\'')
                             fail(cp_ == CP_EOF ? MSG_NO_ELEMENT : MSG_SYNTAX);
@@ -1008,7 +1003,6 @@ namespace ost_import
                     }
                     else if (keyword == "PUBLIC")
                     {
-                        external = true;
                         skip_space();
                         if (cp_ != '"' && cp_ != '\'')
                             fail(cp_ == CP_EOF ? MSG_NO_ELEMENT : MSG_SYNTAX);
@@ -1024,44 +1018,9 @@ namespace ost_import
                     }
                     skip_space();
                 }
-                if (cp_ == '[')
-                {
-                    advance();
-                    internal_subset();
-                    skip_space();
-                }
-                if (cp_ != '>')
+                if (cp_ != '[' && cp_ != '>')
                     fail(cp_ == CP_EOF ? MSG_NO_ELEMENT : MSG_SYNTAX);
-                advance();
-                has_external_ = external;
-            }
-
-            void internal_subset()
-            {
-                for (;;)
-                {
-                    skip_space();
-                    if (cp_ == CP_EOF)
-                        fail(MSG_NO_ELEMENT);
-                    if (cp_ == ']')
-                    {
-                        advance();
-                        return;
-                    }
-                    if (match("<!--"))
-                    {
-                        comment();
-                        continue;
-                    }
-                    if (match("<?"))
-                    {
-                        processing_instruction(false, MSG_MISPLACED_DECL);
-                        continue;
-                    }
-                    if (cp_ == '%' || match("<!"))
-                        fail("unsupported DOCTYPE declaration (entity, attribute list, element, notation or parameter entity)");
-                    fail(MSG_SYNTAX);
-                }
+                fail_text("XML with a DOCTYPE is refused: " + name);
             }
 
             // ---- elements ------------------------------------------------------------------------------------------
@@ -1226,9 +1185,9 @@ namespace ost_import
                 }
             }
 
-            // At '&': a character reference, one of the five predefined entities, or an undefined entity (an error,
-            // except in an attribute value of a document with an external DTD subset that is not standalone: expat skips
-            // it and the value just lacks it). `error_offset` is where expat reports an undefined entity or a bad
+            // At '&': a character reference, one of the five predefined entities, or an undefined entity (always an error: a
+            // document with a DOCTYPE, the only one that could define an entity or name an external subset, is refused in the
+            // prolog). `error_offset` is where expat reports an undefined entity or a bad
             // character number. The resolved text is appended to `dest` unescaped.
             void reference(bool in_attribute, std::string &dest, size_t error_offset, Attr *attribute = nullptr)
             {
@@ -1280,10 +1239,6 @@ namespace ost_import
                     dest += '"';
                 else if (name == "apos")
                     dest += '\'';
-                else if (in_attribute && has_external_ && !standalone_)
-                    return;
-                else if (!in_attribute && has_external_ && !standalone_)
-                    throw ParseError{"undefined entity &" + name + ";", error_offset, true}; // ElementTree's own message
                 else
                     defer_or_throw(attribute, ParseError{"undefined entity", error_offset, true});
             }
@@ -1556,7 +1511,6 @@ namespace ost_import
             uint32_t cp_ = CP_EOF;
             size_t len_ = 0;
             bool standalone_ = false;
-            bool has_external_ = false;
             std::string out_;
             std::vector<Attr> attrs_;
             std::unordered_set<std::string> seen_;

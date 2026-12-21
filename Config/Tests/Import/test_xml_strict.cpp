@@ -405,7 +405,7 @@ TEST(ImportXml, ImpM01_TheStrictFrontEndDecidesLikeElementTreeOnEveryOracleCase)
     }
     CHECK(accepted > 100u);
     CHECK(rejected > 100u);
-    CHECK(limits >= 5u);
+    CHECK(limits >= 2u); // parity pass 4: the 17 DOCTYPE limits became Windows rejections (E lines); the 2 encoding limits stay
 }
 
 // Whatever the input, an accepted document is valid UTF-8 (never a nil NSString downstream) and never contains a
@@ -484,10 +484,6 @@ TEST(ImportXml, ImpM01_RejectionMessagesCarryTheExpatReasonAndPosition)
 TEST(ImportXml, ImpM01_DocumentedLimitsAreRejectedWithTheirOwnReason)
 {
     const std::vector<std::pair<std::string, const char *>> cases = {
-        {"<!DOCTYPE r [<!ENTITY a \"b\">]><r/>", "unsupported"},
-        {"<!DOCTYPE r [<!ELEMENT r ANY>]><r/>", "unsupported"},
-        {"<!DOCTYPE r [<!ATTLIST r a CDATA \"d\">]><r/>", "unsupported"},
-        {"<!DOCTYPE r [%a;]><r/>", "unsupported"},
         {"<?xml version=\"1.0\" encoding=\"cp1251\"?><r/>", "unsupported encoding"},
     };
     for (const auto &c : cases)
@@ -497,10 +493,63 @@ TEST(ImportXml, ImpM01_DocumentedLimitsAreRejectedWithTheirOwnReason)
         CHECK_FALSE(n.ok);
         CHECK(n.error.find(c.second) != std::string::npos);
     }
-    // an empty internal subset, comments and processing instructions in it are fine
-    for (const char *xml : {"<!DOCTYPE r []><r/>", "<!DOCTYPE r [ <!-- c --> <?pi x?> ]><r/>", "<!DOCTYPE r SYSTEM \"x.dtd\"><r/>"})
+}
+
+// Parity pass 4 (Windows 6ee4760c, infrastructure/mdb/xml_documents.py: _DoctypeRefusingTreeBuilder.doctype raises
+// ET.ParseError("XML with a DOCTYPE is refused: <name>")): Windows refuses EVERY document type declaration, so this is no longer an
+// iOS-only limit. expat reports the declaration when it reaches its '[' or its '>' (the name and the external id were read by then), so a
+// declaration that is malformed before that point keeps its expat message.
+// Windows oracle: tests/infrastructure/mdb/test_xml_documents.py; Fixtures/import_xml_oracle.txt (its DOCTYPE lines were computed again
+// with parse_xml_file of Windows 6122c2ec, Python 3.11.4 / expat 2.5.0).
+TEST(ImportXml, Pass4_EveryDoctypeIsRefusedWithTheWindowsMessage)
+{
+    const std::vector<std::pair<std::string, const char *>> cases = {
+        {"<!DOCTYPE r><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r []><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r [ <!-- c --> <?pi x?> ]><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r SYSTEM \"x.dtd\"><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r PUBLIC \"-//x//y\" \"x.dtd\" [<!ELEMENT r ANY>]><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r [<!ENTITY a \"b\">]><r a=\"&a;\"/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r [<!ATTLIST r a CDATA \"d\">]><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<!DOCTYPE r [%a;]><r/>", "XML with a DOCTYPE is refused: r"},
+        {"<?xml version=\"1.0\"?>\n<!-- c -->\n<!DOCTYPE a:b>\n<a:b xmlns:a=\"u\"/>", "XML with a DOCTYPE is refused: a:b"},
+        // the billion-laughs shape: refused at the '[' before a single entity is read
+        {"<!DOCTYPE lolz [<!ENTITY lol \"lol\"><!ENTITY lol2 \"&lol;&lol;&lol;&lol;\">]><lolz>&lol2;</lolz>",
+         "XML with a DOCTYPE is refused: lolz"},
+    };
+    for (const auto &c : cases)
     {
-        SCOPED_CONTEXT(std::string() + xml);
-        CHECK(ost_import::normalize_xml(xml, std::strlen(xml)).ok);
+        SCOPED_CONTEXT(c.first);
+        const NormalizedXml n = ost_import::normalize_xml(c.first.data(), c.first.size());
+        CHECK_FALSE(n.ok);
+        CHECK(n.utf8.empty());
+        CHECK_STR_EQ(n.error, std::string(c.second));
+    }
+    // malformed before the '[' or the '>': the expat message, as before
+    const std::vector<std::pair<std::string, const char *>> malformed = {
+        {"<!DOCTYPE r SYSTEM><r/>", "syntax error: line 1, column 18"},
+        {"<!DOCTYPE><r/>", "not well-formed (invalid token): line 1, column 9"},
+    };
+    for (const auto &c : malformed)
+    {
+        SCOPED_CONTEXT(c.first);
+        const NormalizedXml n = ost_import::normalize_xml(c.first.data(), c.first.size());
+        CHECK_FALSE(n.ok);
+        CHECK_STR_EQ(n.error, std::string(c.second));
+    }
+}
+
+// The importer: an .ost with a DOCTYPE gives no bid and the Windows reason (the alert is the "damaged" sentence, test_failure_text.cpp).
+TEST(ImportXml, Pass4_AnOstWithADoctypeIsNotImported)
+{
+    const std::string plain = "<XML_ROOT><Bid UID=\"1\" JobName=\"Job\"/></XML_ROOT>";
+    CHECK_STR_EQ(bid_name(plain), "Job");
+    for (const char *doctype : {"<!DOCTYPE XML_ROOT>", "<!DOCTYPE XML_ROOT []>", "<!DOCTYPE XML_ROOT SYSTEM \"ost.dtd\">"})
+    {
+        SCOPED_CONTEXT(std::string() + doctype);
+        const OstRawData raw = parse_ost_xml(std::string("<?xml version=\"1.0\"?>") + doctype + plain);
+        CHECK(raw.empty());
+        CHECK_FALSE(raw.has_bid);
+        CHECK_STR_EQ(raw.error, "XML with a DOCTYPE is refused: XML_ROOT");
     }
 }

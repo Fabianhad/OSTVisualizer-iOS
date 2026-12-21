@@ -30,8 +30,10 @@ NSNotificationName const OSTRenderConfigChangedNotification =
 }
 
 // The error of a failed import (EXP-21): the code is the ost_domain::ImportFailureKind and the description is the ONE user sentence of the
-// Windows local import ("The OST file is damaged or ..."), which the picker shows as it is. The technical reason (parser text, validation
-// issues, store text, Cocoa error) is only logged by the caller. The open-in alert builds its own line from the code (SceneDelegate).
+// Windows local import, which the picker shows as it is. Since parity pass 4 (Windows 6122c2ec, ImportResult) the sentence names the
+// cause: a damaged OST or OSP file, no bid, invalid takeoffs, invalid references, or an unexpected error when the system failed and not
+// the file. The technical reason (parser text, validation issues, store text, Cocoa error) is only logged by the caller. The open-in
+// alert builds its own line from the code (SceneDelegate).
 + (NSError *)_importFailureOfKind:(ost_domain::ImportFailureKind)kind
                            format:(ost_domain::ImportFormat)format {
   const ost_domain::DialogText text = ost_domain::import_failure_text(
@@ -44,14 +46,14 @@ NSNotificationName const OSTRenderConfigChangedNotification =
 }
 
 // The kind of a file that could not be read: one that is not there (the open-in alert says "File does not exist."), or any other read
-// failure, which Windows reports like a damaged file.
-+ (ost_domain::ImportFailureKind)_kindOfReadError:(NSError *)readError {
-  if ([readError.domain isEqualToString:NSCocoaErrorDomain] &&
+// failure, which Core answers like the Windows importer of the format (an .ost: unexpected; an .osp: a damaged package).
++ (ost_domain::ImportFailureKind)_kindOfReadError:(NSError *)readError
+                                           format:(ost_domain::ImportFormat)format {
+  const bool missing =
+      [readError.domain isEqualToString:NSCocoaErrorDomain] &&
       (readError.code == NSFileReadNoSuchFileError ||
-       readError.code == NSFileNoSuchFileError)) {
-    return ost_domain::ImportFailureKind::FileNotFound;
-  }
-  return ost_domain::ImportFailureKind::Damaged;
+       readError.code == NSFileNoSuchFileError);
+  return ost_domain::import_read_failure_kind(format, missing);
 }
 
 // Everything after the parse that both formats share: Windows validates (and repairs) the raw rows before the first write (IMP-09), then
@@ -79,7 +81,8 @@ NSNotificationName const OSTRenderConfigChangedNotification =
   if (!ost_store::create_schema(db_path)) {
     NSLog(@"ImportService: %@: the database schema could not be created", label);
     if (error) {
-      *error = [self _importFailureOfKind:ost_domain::ImportFailureKind::Damaged
+      // the store failed, not the file: the Windows "unexpected" result (ost_importer.import_ost, the writer raised)
+      *error = [self _importFailureOfKind:ost_domain::ImportFailureKind::Unexpected
                                    format:format];
     }
     return NO;
@@ -90,7 +93,8 @@ NSNotificationName const OSTRenderConfigChangedNotification =
     NSLog(@"ImportService: %@: storing the project failed: %s", label,
           result.error.c_str());
     if (error) {
-      *error = [self _importFailureOfKind:ost_domain::ImportFailureKind::Damaged
+      // Windows: import_ost_data raised or returned False, IMPORT_FAILED_UNEXPECTEDLY
+      *error = [self _importFailureOfKind:ost_domain::ImportFailureKind::Unexpected
                                    format:format];
     }
     return NO;
@@ -107,7 +111,8 @@ NSNotificationName const OSTRenderConfigChangedNotification =
   return YES;
 }
 
-// A C++ exception that nothing classified is the Windows "unexpected" case (an exception outside import_ost): the reason is only logged.
+// A C++ exception that nothing classified is the Windows "unexpected" case (`except Exception` of import_ost / import_osp): the reason is
+// only logged.
 + (BOOL)_failedUnexpectedly:(const char *)what
                      format:(ost_domain::ImportFormat)format
                       error:(NSError **)error {
@@ -164,7 +169,8 @@ NSNotificationName const OSTRenderConfigChangedNotification =
     NSLog(@"ImportService: OST file '%@' cannot be read: %@",
           fileURL.lastPathComponent, readError);
     if (error) {
-      *error = [self _importFailureOfKind:[self _kindOfReadError:readError]
+      *error = [self _importFailureOfKind:[self _kindOfReadError:readError
+                                                           format:ost_domain::ImportFormat::Ost]
                                    format:ost_domain::ImportFormat::Ost];
     }
     return NO;
@@ -209,7 +215,8 @@ NSNotificationName const OSTRenderConfigChangedNotification =
     NSLog(@"ImportService: OSP file '%@' cannot be read: %@",
           fileURL.lastPathComponent, readError);
     if (error) {
-      *error = [self _importFailureOfKind:[self _kindOfReadError:readError]
+      *error = [self _importFailureOfKind:[self _kindOfReadError:readError
+                                                           format:ost_domain::ImportFormat::Osp]
                                    format:ost_domain::ImportFormat::Osp];
     }
     return NO;

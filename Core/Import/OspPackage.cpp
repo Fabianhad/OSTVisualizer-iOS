@@ -390,7 +390,7 @@ namespace ost_import
             if (!files_have_same_content(fs, source, candidate, same))
             {
                 ok = false;
-                error = "cannot compare the packaged image with " + candidate;
+                error = kOspImageCompareErrorPrefix + candidate;
                 return false;
             }
             ok = true;
@@ -409,7 +409,7 @@ namespace ost_import
         std::string content_digest;
         if (!file_sha256(fs, source, content_digest))
         {
-            error = "cannot read the packaged image " + source;
+            error = kOspImageReadErrorPrefix + source;
             return false;
         }
         std::string folder;
@@ -487,12 +487,12 @@ namespace ost_import
                     folder.pop_back(); // the folder without its trailing separator (Path(chosen).parent)
                 if (!folder.empty() && !fs.make_directories(folder))
                 {
-                    error = "cannot create the folder of the staged image " + chosen;
+                    error = kOspImageFolderErrorPrefix + chosen;
                     return false;
                 }
                 if (!fs.copy_file(source, chosen))
                 {
-                    error = "cannot copy the packaged image " + reference.member_name + " to " + chosen;
+                    error = kOspImageCopyErrorPrefix + reference.member_name + " to " + chosen;
                     return false;
                 }
                 destination = chosen;
@@ -543,7 +543,7 @@ namespace ost_import
                 return fail("embedded OST member was not extracted: " + package.ost_member_name);
             std::vector<char> ost_bytes;
             if (!fs.read_file(ost_path, ost_bytes))
-                return fail("The embedded OST file could not be read");
+                return fail(kOspEmbeddedOstUnreadableError);
 
             ImageReferenceScan scan;
             std::string parse_error;

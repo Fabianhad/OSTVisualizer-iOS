@@ -895,6 +895,23 @@ TEST(OspFlow, ATemporaryFolderThatCannotBeCreatedFailsTheImportWithTheSharedDiag
     CHECK_FALSE(flow.run(package, result, &fs));
     CHECK_STR_EQ(result.error, ost_import::kOspTempFolderError);
     CHECK_FALSE(flow.tree.exists("images"));
+    // Windows 6122c2ec: the OSError of _create_extract_temp_dir leaves import_osp through `except Exception` (unexpected), no longer
+    // as "damaged"
+    CHECK(ost_domain::classify_import_failure(result.error) == ost_domain::ImportFailureKind::Unexpected);
+}
+
+// Parity pass 4 (Windows 6ee4760c, infrastructure/mdb/xml_documents.py): the embedded .ost is read with parse_xml_file, which refuses every
+// DOCTYPE; _extract_images raises ET.ParseError and import_osp answers _DAMAGED_OSP. Nothing is staged.
+// Windows oracle: tests/infrastructure/mdb/test_xml_documents.py, test_osp_importer.py::test_a_damaged_package_or_embedded_ost_is_damaged
+TEST(OspFlow, Pass4_AnEmbeddedOstWithADoctypeIsADamagedPackageAndStagesNothing)
+{
+    Flow flow("flow_doctype");
+    const std::string ost = "<!DOCTYPE XML_ROOT>" + ost_osptest::page_xml({});
+    const std::string package = ost_osptest::make_osp({{"Project.ost", ost}});
+    ost_import::OspStageResult result;
+    CHECK_FALSE(flow.run(package, result));
+    CHECK_STR_EQ(result.error, "embedded OST data is corrupt: XML with a DOCTYPE is refused: XML_ROOT");
+    CHECK_FALSE(flow.tree.exists("images"));
     CHECK(ost_domain::classify_import_failure(result.error) == ost_domain::ImportFailureKind::Damaged);
 }
 

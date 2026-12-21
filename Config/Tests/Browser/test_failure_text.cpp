@@ -2,6 +2,10 @@
 // (Windows HEAD d1c430a) and shows ONE user sentence; the exception, parser, SQL and writer text goes to the log only
 // (presentation/utils/messagebox.py:130-170). Core/Domain/FailureText.hpp holds the sentences and the classification, the Objective-C only
 // calls them. Every sentence is pinned byte for byte against its Windows source.
+// Parity pass 4 (Windows HEAD 6122c2ec, commit b9cf8c8c): the importer now reports WHY it refused a file (ImportResult: no bid, invalid
+// takeoffs, damaged, unexpected) and the picker and the open-in line show that sentence; a failure of the system (the store, a folder, a
+// read) is the "unexpected" sentence. Windows oracle of that: tests/infrastructure/mdb/importers/test_ost_importer.py and
+// test_osp_importer.py (the ImportResult of each refusal), tests/presentation/handlers/test_import_handler.py.
 // Windows oracle:
 //   tests/presentation/handlers/test_import_handler.py (rejected import, worker exception, FAILED_TEXT)
 //   tests/application/use_cases/project/test_import_project_files_from_args_use_case.py
@@ -34,7 +38,10 @@ namespace
     const char *const kOspUnexpected =
         "An unexpected error stopped the import of the OSP file. Please check that the file is valid and try again; if the problem "
         "continues, contact support.";
-    const char *const kArgsDamaged = "The file is damaged or uses an unsupported format, so it cannot be imported.";
+    // shared/texts.py OST_IMPORTER_MESSAGE_* (the sentences the importer puts in its ImportResult)
+    const char *const kNoBid = "The OST file contains no bid, so it cannot be imported.";
+    const char *const kInvalidTakeoffs = "Some takeoffs in the OST file are invalid, so it cannot be imported.";
+    const char *const kInvalidReferences = "The imported project contains invalid references.";
     const char *const kArgsUnexpected = "An unexpected error stopped the import. Please try again; if the problem continues, contact support.";
     const char *const kArgsMissing = "File does not exist.";
     const char *const kWriteGeneric =
@@ -55,6 +62,13 @@ TEST(Exp21_ImportDiagnostics, TheSharedConstantsKeepTheCoreTexts)
     CHECK_STR_EQ(ost_import::kTakeoffGraphInvalidPrefix, "The imported takeoff graph is invalid: ");
     CHECK_STR_EQ(ost_import::kInvalidReferencesError, "The imported project contains invalid references.");
     CHECK_STR_EQ(ost_import::kOspTempFolderError, "Cannot create a temporary folder for the OSP package");
+    // the diagnostics of a failure of the system (not of the file): Windows raises OSError / ValueError there, not _OspFormatError
+    CHECK_STR_EQ(ost_import::kOspEmbeddedOstUnreadableError, "The embedded OST file could not be read");
+    CHECK_STR_EQ(ost_import::kOspImageCompareErrorPrefix, "cannot compare the packaged image with ");
+    CHECK_STR_EQ(ost_import::kOspImageReadErrorPrefix, "cannot read the packaged image ");
+    CHECK_STR_EQ(ost_import::kOspImageFolderErrorPrefix, "cannot create the folder of the staged image ");
+    CHECK_STR_EQ(ost_import::kOspImageCopyErrorPrefix, "cannot copy the packaged image ");
+    CHECK_STR_EQ(ost_import::kIntDigitLimitErrorPrefix, "Exceeds the limit (4300 digits) for integer string conversion");
 }
 
 TEST(Exp21_ImportClassify, TheKnownDiagnosticsHaveTheirOwnKind)
@@ -77,19 +91,25 @@ TEST(Exp21_ImportClassify, TheKindValuesAreTheNSErrorCodes)
     CHECK_EQ(static_cast<int>(ImportFailureKind::Unexpected), 6);
 }
 
-TEST(Exp21_ImportClassify, EveryOtherDiagnosticIsDamagedAndNeverUnexpected)
+// Windows 6122c2ec: what the FILE is to blame for is "damaged" (ost_importer.py OstDamagedError on ET.ParseError; osp_importer.py
+// _OspFormatError and ET.ParseError give _DAMAGED_OSP).
+TEST(Pass4_ImportClassify, ADiagnosticOfTheFileIsDamaged)
 {
     const char *const raws[] = {
         "mismatched tag: line 3, column 5",
-        "unsafe CAB member path: ../x.pdf",
+        "XML with a DOCTYPE is refused: r",
+        "unsafe CAB member path: '../x.pdf'",
+        "duplicate or conflicting CAB member: 'a.pdf'",
+        "unsupported member under TempImages!.tmp: 'TempImages!.tmp\\x.exe'",
+        "archive must contain exactly one top-level .ost file; found 0",
         "The OSP archive could not be extracted",
-        "The embedded OST file could not be read",
+        "embedded OST member was not extracted: Project.ost",
         "embedded OST data is corrupt: no element found",
+        "image member was not extracted: TempImages!.tmp\\a.pdf",
+        "image staging name is a reserved device name: 'TempImages!.tmp\\nul.pdf'",
+        "image staging content-address collision for 'a.pdf'",
+        "image staging destination collision between 'a' and 'b'",
         "Invalid OSP file format",
-        // Windows swallows every exception inside import_ost / import_osp (ost_importer.py:94-107): the temporary folder, like the store,
-        // is "damaged" in the picker and in the open-in path; the classifier never returns Unexpected
-        "Cannot create a temporary folder for the OSP package",
-        "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit",
         "",
     };
     for (const char *raw : raws)
@@ -102,8 +122,41 @@ TEST(Exp21_ImportClassify, EveryOtherDiagnosticIsDamagedAndNeverUnexpected)
     CHECK(ost_domain::classify_import_failure("The imported takeoff graph is invalid") == ImportFailureKind::Damaged);
 }
 
+// Windows 6122c2ec: what the SYSTEM is to blame for is "unexpected" (import_ost / import_osp: `except Exception` returns
+// IMPORT_FAILED_UNEXPECTEDLY): the temporary folder, a file of the extraction folder that cannot be read, compared or copied (OSError),
+// and Python's integer digit limit (ValueError). Job 11 showed these as "damaged" because Windows d1c430a did.
+TEST(Pass4_ImportClassify, ADiagnosticOfTheSystemIsUnexpected)
+{
+    const char *const raws[] = {
+        "Cannot create a temporary folder for the OSP package",
+        "The embedded OST file could not be read",
+        "cannot compare the packaged image with /docs/OST/Project/a.pdf",
+        "cannot read the packaged image /tmp/ostv_osp_1/TempImages!.tmp/a.pdf",
+        "cannot create the folder of the staged image /docs/OST/Project/Images/0123456789abcdef/a.pdf",
+        "cannot copy the packaged image TempImages!.tmp\\two.pdf to /docs/OST/Project/two.pdf",
+        "Exceeds the limit (4300 digits) for integer string conversion: value has 5000 digits; use sys.set_int_max_str_digits() to increase the limit",
+    };
+    for (const char *raw : raws)
+    {
+        SCOPED_CONTEXT(std::string("raw: ") + raw);
+        CHECK(ost_domain::classify_import_failure(raw) == ImportFailureKind::Unexpected);
+    }
+}
+
+// A file that could not be READ at all. Windows: a missing or unreadable .ost raises OSError in parse_xml_file (unexpected); for an
+// .osp ost_cab.list_cab returns no member names, so _inspect_package refuses it ("archive must contain exactly one top-level .ost
+// file; found 0": damaged). A file that is not there is FileNotFound, which only the open-in line words differently.
+TEST(Pass4_ImportClassify, AFileThatCannotBeReadFollowsTheWindowsImporterOfItsFormat)
+{
+    CHECK(ost_domain::import_read_failure_kind(ImportFormat::Ost, true) == ImportFailureKind::FileNotFound);
+    CHECK(ost_domain::import_read_failure_kind(ImportFormat::Osp, true) == ImportFailureKind::FileNotFound);
+    CHECK(ost_domain::import_read_failure_kind(ImportFormat::Ost, false) == ImportFailureKind::Unexpected);
+    CHECK(ost_domain::import_read_failure_kind(ImportFormat::Osp, false) == ImportFailureKind::Damaged);
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------
-// Import alert, the picker (the Windows LOCAL import: import_handler.py:218-246)
+// Import alert, the picker (the Windows LOCAL import: import_handler.py:236-253, message = worker_result.message or the unexpected
+// sentence with the format name)
 // ---------------------------------------------------------------------------------------------------------------------------------
 
 TEST(Exp21_ImportText, ThePickerTitleIsImportError)
@@ -114,24 +167,40 @@ TEST(Exp21_ImportText, ThePickerTitleIsImportError)
                  "Import Error");
 }
 
-TEST(Exp21_ImportText, ThePickerShowsTheDamagedSentenceForEveryFailureOfTheFile)
+TEST(Pass4_ImportText, ThePickerShowsTheDamagedSentenceOfTheFormat)
 {
-    // presentation/texts.py:945-948. The local path has no per-case sentence: no bid, invalid takeoffs, invalid references, a missing or
-    // unreadable file all give the same one (the per-case sentences reach a dialog only on the SQL import, which iOS does not have).
-    const ImportFailureKind kinds[] = {ImportFailureKind::Damaged,          ImportFailureKind::NoBid,
-                                       ImportFailureKind::TakeoffGraphInvalid, ImportFailureKind::InvalidReferences,
-                                       ImportFailureKind::FileNotFound};
-    for (ImportFailureKind kind : kinds)
+    // shared/texts.py OST_IMPORTER_MESSAGE_THE_OST_FILE_IS_DAMAGED, OSP_IMPORTER_MESSAGE_THE_OSP_FILE_IS_DAMAGED
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Damaged, ImportFormat::Ost, ImportContext::Picker, "").message, kOstDamaged);
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Damaged, ImportFormat::Osp, ImportContext::Picker, "").message, kOspDamaged);
+}
+
+TEST(Pass4_ImportText, ThePickerShowsTheSentenceOfTheCause)
+{
+    // The sentence is the OST importer's (ost_importer.py OstNoBidError / OstInvalidTakeoffsError) and names the OST file also when the
+    // file was an .osp: import_osp returns the ImportResult of import_ost for the embedded .ost unchanged (osp_importer.py:286-290).
+    for (ImportFormat format : {ImportFormat::Ost, ImportFormat::Osp})
     {
-        SCOPED_CONTEXT(std::to_string(static_cast<int>(kind)));
-        CHECK_STR_EQ(ost_domain::import_failure_text(kind, ImportFormat::Ost, ImportContext::Picker, "").message, kOstDamaged);
-        CHECK_STR_EQ(ost_domain::import_failure_text(kind, ImportFormat::Osp, ImportContext::Picker, "").message, kOspDamaged);
+        SCOPED_CONTEXT(format == ImportFormat::Osp ? "osp" : "ost");
+        CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::NoBid, format, ImportContext::Picker, "").message, kNoBid);
+        CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::TakeoffGraphInvalid, format, ImportContext::Picker, "").message,
+                     kInvalidTakeoffs);
+        CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::InvalidReferences, format, ImportContext::Picker, "").message,
+                     kInvalidReferences);
     }
+}
+
+TEST(Pass4_ImportText, ThePickerShowsAMissingFileLikeTheWindowsImporterOfItsFormat)
+{
+    // see Pass4_ImportClassify.AFileThatCannotBeReadFollowsTheWindowsImporterOfItsFormat
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::FileNotFound, ImportFormat::Ost, ImportContext::Picker, "").message,
+                 kOstUnexpected);
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::FileNotFound, ImportFormat::Osp, ImportContext::Picker, "").message,
+                 kOspDamaged);
 }
 
 TEST(Exp21_ImportText, ThePickerShowsTheUnexpectedSentenceWithTheFormat)
 {
-    // presentation/texts.py:949-952
+    // presentation/texts.py IMPORT_HANDLER_MESSAGE_AN_UNEXPECTED_ERROR_STOPPED_THE_IMPORT
     CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Unexpected, ImportFormat::Ost, ImportContext::Picker, "").message,
                  kOstUnexpected);
     CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Unexpected, ImportFormat::Osp, ImportContext::Picker, "").message,
@@ -145,34 +214,63 @@ TEST(Exp21_ImportText, ThePickerIgnoresTheFileName)
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// Import alert, open-in (the Windows "args" use case: the line is "<file>: <sentence>", main_window.py:1198; shared/texts.py:863-885)
+// Import alert, open-in (the Windows "args" use case: the line is "<file>: <sentence>", main_window.py; the sentence is
+// import_result.message or the format-less unexpected sentence, import_project_files_from_args_use_case.py:349-357)
 // ---------------------------------------------------------------------------------------------------------------------------------
 
-TEST(Exp21_ImportText, OpenInPrefixesTheFileNameAndUsesTheArgsSentences)
+TEST(Pass4_ImportText, OpenInPrefixesTheFileNameAndUsesTheSentenceOfTheImporter)
 {
     CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Damaged, ImportFormat::Ost, ImportContext::OpenIn, "job.ost").message,
-                 std::string("job.ost: ") + kArgsDamaged);
+                 std::string("job.ost: ") + kOstDamaged);
     CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Damaged, ImportFormat::Osp, ImportContext::OpenIn, "job.osp").message,
-                 std::string("job.osp: ") + kArgsDamaged);
+                 std::string("job.osp: ") + kOspDamaged);
     CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Unexpected, ImportFormat::Ost, ImportContext::OpenIn, "job.ost").message,
                  std::string("job.ost: ") + kArgsUnexpected);
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Unexpected, ImportFormat::Osp, ImportContext::OpenIn, "job.osp").message,
+                 std::string("job.osp: ") + kArgsUnexpected);
     CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::FileNotFound, ImportFormat::Ost, ImportContext::OpenIn, "job.ost").message,
                  std::string("job.ost: ") + kArgsMissing);
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::FileNotFound, ImportFormat::Osp, ImportContext::OpenIn, "job.osp").message,
+                 std::string("job.osp: ") + kArgsMissing);
 }
 
-TEST(Exp21_ImportText, OpenInGivesTheDamagedSentenceForTheCasesWithoutAnArgsSentence)
+TEST(Pass4_ImportText, OpenInShowsTheSentenceOfTheCause)
 {
-    for (ImportFailureKind kind : {ImportFailureKind::NoBid, ImportFailureKind::TakeoffGraphInvalid, ImportFailureKind::InvalidReferences})
+    for (ImportFormat format : {ImportFormat::Ost, ImportFormat::Osp})
     {
-        SCOPED_CONTEXT(std::to_string(static_cast<int>(kind)));
-        CHECK_STR_EQ(ost_domain::import_failure_text(kind, ImportFormat::Ost, ImportContext::OpenIn, "a b.ost").message,
-                     std::string("a b.ost: ") + kArgsDamaged);
+        SCOPED_CONTEXT(format == ImportFormat::Osp ? "osp" : "ost");
+        CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::NoBid, format, ImportContext::OpenIn, "a b.ost").message,
+                     std::string("a b.ost: ") + kNoBid);
+        CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::TakeoffGraphInvalid, format, ImportContext::OpenIn, "a b.ost").message,
+                     std::string("a b.ost: ") + kInvalidTakeoffs);
+        CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::InvalidReferences, format, ImportContext::OpenIn, "a b.ost").message,
+                     std::string("a b.ost: ") + kInvalidReferences);
+    }
+}
+
+// The format-less "The file is damaged or ..." sentence of Windows d1c430a is gone from Windows (shared/texts.py) and from here.
+TEST(Pass4_ImportText, NoAlertUsesTheRemovedFormatlessDamagedSentence)
+{
+    const std::string removed = "The file is damaged or uses an unsupported format";
+    for (int kind = 1; kind <= 6; ++kind)
+    {
+        for (ImportFormat format : {ImportFormat::Ost, ImportFormat::Osp})
+        {
+            for (ImportContext context : {ImportContext::Picker, ImportContext::OpenIn})
+            {
+                SCOPED_CONTEXT(std::to_string(kind));
+                const std::string message =
+                    ost_domain::import_failure_text(static_cast<ImportFailureKind>(kind), format, context, "job.ost").message;
+                CHECK(message.find(removed) == std::string::npos);
+                CHECK_FALSE(message.empty());
+            }
+        }
     }
 }
 
 TEST(Exp21_ImportText, OpenInWithoutAFileNameHasNoDanglingPrefix)
 {
-    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Damaged, ImportFormat::Ost, ImportContext::OpenIn, "").message, kArgsDamaged);
+    CHECK_STR_EQ(ost_domain::import_failure_text(ImportFailureKind::Damaged, ImportFormat::Ost, ImportContext::OpenIn, "").message, kOstDamaged);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------

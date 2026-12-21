@@ -9,16 +9,61 @@ namespace ost_domain
 {
     namespace
     {
-        // presentation/texts.py:945-952 (the format name is "OST" or "OSP").
+        // The format name of the two sentences that carry one ("OST" or "OSP").
         const char *format_name(ImportFormat format)
         {
             return format == ImportFormat::Osp ? "OSP" : "OST";
         }
 
-        // shared/texts.py:863-885
-        constexpr const char *ARGS_DAMAGED = "The file is damaged or uses an unsupported format, so it cannot be imported.";
+        // shared/texts.py OST_IMPORTER_MESSAGE_THE_OST_FILE_CONTAINS_NO_BID, ..._SOME_TAKEOFFS_IN_THE_OST_FILE_ARE_INVALID,
+        // ..._THE_IMPORTED_PROJECT_CONTAINS_INVALID_REFERENCES: the sentences of the OST importer, which name the OST file also when the
+        // imported file was an .osp (its embedded .ost).
+        constexpr const char *IMPORT_NO_BID = "The OST file contains no bid, so it cannot be imported.";
+        constexpr const char *IMPORT_INVALID_TAKEOFFS = "Some takeoffs in the OST file are invalid, so it cannot be imported.";
+        constexpr const char *IMPORT_INVALID_REFERENCES = "The imported project contains invalid references.";
+
+        // shared/texts.py IMPORT_PROJECT_FILES_FROM_ARGS_USE_CASE_MESSAGE_AN_UNEXPECTED_ERROR_STOPPED, ..._FILE_DOES_NOT_EXIST
         constexpr const char *ARGS_UNEXPECTED = "An unexpected error stopped the import. Please try again; if the problem continues, contact support.";
         constexpr const char *ARGS_FILE_MISSING = "File does not exist.";
+
+        // shared/texts.py OST_IMPORTER_MESSAGE_THE_OST_FILE_IS_DAMAGED, OSP_IMPORTER_MESSAGE_THE_OSP_FILE_IS_DAMAGED
+        std::string damaged_sentence(ImportFormat format)
+        {
+            return std::string("The ") + format_name(format) + " file is damaged or uses an unsupported format, so it cannot be imported.";
+        }
+
+        // presentation/texts.py IMPORT_HANDLER_MESSAGE_AN_UNEXPECTED_ERROR_STOPPED_THE_IMPORT
+        std::string unexpected_sentence(ImportFormat format)
+        {
+            return std::string("An unexpected error stopped the import of the ") + format_name(format) +
+                   " file. Please check that the file is valid and try again; if the problem continues, contact support.";
+        }
+
+        bool starts_with(const std::string &text, const char *prefix)
+        {
+            return text.compare(0, std::strlen(prefix), prefix) == 0;
+        }
+
+        // The sentence the Windows importer puts in its ImportResult for `kind`; "" when it has none (IMPORT_FAILED_UNEXPECTEDLY, whose
+        // sentence the caller chooses). FileNotFound and Unexpected are handled by the caller.
+        std::string importer_sentence(ImportFailureKind kind, ImportFormat format)
+        {
+            switch (kind)
+            {
+            case ImportFailureKind::Damaged:
+                return damaged_sentence(format);
+            case ImportFailureKind::NoBid:
+                return IMPORT_NO_BID;
+            case ImportFailureKind::TakeoffGraphInvalid:
+                return IMPORT_INVALID_TAKEOFFS;
+            case ImportFailureKind::InvalidReferences:
+                return IMPORT_INVALID_REFERENCES;
+            case ImportFailureKind::FileNotFound:
+            case ImportFailureKind::Unexpected:
+                break;
+            }
+            return std::string();
+        }
 
         // shared/texts.py:57-75
         constexpr const char *REASON_NOT_FOUND = "The file was not found. It may have been moved, renamed or deleted.";
@@ -47,33 +92,51 @@ namespace ost_domain
             return ImportFailureKind::NoBid;
         if (raw == ost_import::kInvalidReferencesError)
             return ImportFailureKind::InvalidReferences;
-        const size_t prefix_length = std::strlen(ost_import::kTakeoffGraphInvalidPrefix);
-        if (raw.compare(0, prefix_length, ost_import::kTakeoffGraphInvalidPrefix) == 0)
+        if (starts_with(raw, ost_import::kTakeoffGraphInvalidPrefix))
             return ImportFailureKind::TakeoffGraphInvalid;
+        // the system, not the file (Windows: OSError / ValueError, answered with IMPORT_FAILED_UNEXPECTEDLY)
+        if (raw == ost_import::kOspTempFolderError || raw == ost_import::kOspEmbeddedOstUnreadableError)
+            return ImportFailureKind::Unexpected;
+        for (const char *prefix : {ost_import::kOspImageCompareErrorPrefix, ost_import::kOspImageReadErrorPrefix,
+                                   ost_import::kOspImageFolderErrorPrefix, ost_import::kOspImageCopyErrorPrefix,
+                                   ost_import::kIntDigitLimitErrorPrefix})
+        {
+            if (starts_with(raw, prefix))
+                return ImportFailureKind::Unexpected;
+        }
         return ImportFailureKind::Damaged;
+    }
+
+    ImportFailureKind import_read_failure_kind(ImportFormat format, bool file_is_missing)
+    {
+        if (file_is_missing)
+            return ImportFailureKind::FileNotFound;
+        return format == ImportFormat::Osp ? ImportFailureKind::Damaged : ImportFailureKind::Unexpected;
     }
 
     DialogText import_failure_text(ImportFailureKind kind, ImportFormat format, ImportContext context, const std::string &file_name)
     {
         if (context == ImportContext::OpenIn)
         {
+            // "<file>: <sentence>": import_result.message, or the format-less unexpected sentence when the importer gave none
             std::string message = file_name.empty() ? std::string() : file_name + ": ";
-            if (kind == ImportFailureKind::Unexpected)
-                message += ARGS_UNEXPECTED;
-            else if (kind == ImportFailureKind::FileNotFound)
+            if (kind == ImportFailureKind::FileNotFound)
+            {
                 message += ARGS_FILE_MISSING;
+            }
             else
-                message += ARGS_DAMAGED;
+            {
+                const std::string sentence = importer_sentence(kind, format);
+                message += sentence.empty() ? std::string(ARGS_UNEXPECTED) : sentence;
+            }
             return {IMPORT_ERROR_TITLE, message};
         }
-        if (kind == ImportFailureKind::Unexpected)
-        {
-            return {IMPORT_ERROR_TITLE,
-                    std::string("An unexpected error stopped the import of the ") + format_name(format) +
-                        " file. Please check that the file is valid and try again; if the problem continues, contact support."};
-        }
-        return {IMPORT_ERROR_TITLE,
-                std::string("The ") + format_name(format) + " file is damaged or uses an unsupported format, so it cannot be imported."};
+        // The picker has no existence check of its own: the file goes straight to the importer of its format. Windows: a missing .ost is
+        // an OSError of the parse (unexpected), a missing .osp lists no members and is refused as a damaged package.
+        if (kind == ImportFailureKind::FileNotFound)
+            kind = import_read_failure_kind(format, false);
+        const std::string sentence = importer_sentence(kind, format);
+        return {IMPORT_ERROR_TITLE, sentence.empty() ? unexpected_sentence(format) : sentence};
     }
 
     std::string load_failure_reason(LoadTarget target)

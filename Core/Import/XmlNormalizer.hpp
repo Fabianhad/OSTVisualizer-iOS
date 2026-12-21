@@ -11,7 +11,7 @@
 // normalize_xml sits in front of pugixml: it parses the bytes with expat's rules, rejects what expat rejects (same
 // accept/reject decision, same message text where the position is comparable) and returns the document re-written as
 // plain UTF-8 that pugixml reads to the same tree ElementTree builds:
-//   - transcoded from the detected / declared encoding; the BOM, the XML declaration, the DOCTYPE, comments and
+//   - transcoded from the detected / declared encoding; the BOM, the XML declaration, comments and
 //     processing instructions are gone; CDATA sections are plain text; all entity and character references are
 //     resolved; line ends and attribute values are normalized as the XML specification says;
 //   - namespaces are processed like expat does (xmlns declarations are consumed, an unbound prefix is an error); a
@@ -19,10 +19,12 @@
 //     "_ns:<hex of the UTF-8 bytes of the uri>:<local>" (never equal to a plain name, which cannot contain ':'), so the
 //     importer's lookups for plain names behave exactly like ElementTree's find("Bid") on '{uri}Bid'.
 //
-// Deliberate limits (rejected with an error instead of guessed; Windows accepts them):
-//   - a DOCTYPE internal subset that declares anything (<!ENTITY>, <!ATTLIST>, <!ELEMENT>, <!NOTATION>, parameter
-//     entity references): its entities and default attribute values would change the tree. An empty subset, comments
-//     and processing instructions inside it are fine.
+// A document type declaration (<!DOCTYPE ...>) is refused, whatever it holds: "XML with a DOCTYPE is refused: <name>".
+// Windows does the same since 6ee4760c (infrastructure/mdb/xml_documents.py, parse_xml_file; parity pass 4, 2026-12-21), so
+// no entity is ever defined or expanded and no external subset is ever named. Until then iOS accepted a DOCTYPE without
+// declarations and refused one with declarations as a limit of its own.
+//
+// Deliberate limit (rejected with an error instead of guessed; Windows accepts it):
 //   - declared encodings other than UTF-8, UTF-16, US-ASCII, ISO-8859-1, windows-1252 and their Python aliases (Python
 //     accepts every single-byte codec of its standard library).
 #pragma once

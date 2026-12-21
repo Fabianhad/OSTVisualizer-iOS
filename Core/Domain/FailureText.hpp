@@ -6,11 +6,17 @@
 // presentation/utils/messagebox.py:130-170 (show_error / show_warning log the shown text plus the exception, the dialog shows the message
 // only). The screens and services (Objective-C++) only call these functions and log the raw diagnostic.
 //
-// Windows sources (HEAD d1c430a):
+// Windows sources (HEAD d1c430a; the import part follows HEAD 6122c2ec since parity pass 4, 2026-12-21):
 //   ost_visualizer/presentation/texts.py                   IMPORT_HANDLER_* (the local import), EXPORT_HANDLER_TITLE_EXPORT_ERROR
-//   ost_visualizer/presentation/handlers/import_handler.py:218-246   the local import: EVERY failure of an OST / OSP import is the one
-//                                                          "damaged" sentence, an exception is the "unexpected" sentence
-//   ost_visualizer/shared/texts.py                         IMPORT_PROJECT_FILES_FROM_ARGS_USE_CASE_* (open-in), EXPORT_SERVICE_*,
+//   ost_visualizer/application/dtos/import_result.py       ImportResult(status, message): SUCCESS, NO_BID, INVALID_TAKEOFFS, DAMAGED,
+//                                                          UNEXPECTED (commit b9cf8c8c); the importer supplies the sentence
+//   ost_visualizer/infrastructure/mdb/importers/ost_importer.py, osp_importer.py   which failure gives which result
+//   ost_visualizer/presentation/handlers/import_handler.py:236-253   the local import shows the importer's sentence, or the "unexpected"
+//                                                          sentence with the format name when the importer gave none
+//   ost_visualizer/application/use_cases/project/import_project_files_from_args_use_case.py:349-357   open-in: the same sentence, or
+//                                                          the format-less "unexpected" one
+//   ost_visualizer/shared/texts.py                         OST_IMPORTER_MESSAGE_*, OSP_IMPORTER_MESSAGE_*,
+//                                                          IMPORT_PROJECT_FILES_FROM_ARGS_USE_CASE_* (open-in), EXPORT_SERVICE_*,
 //                                                          FILE_ERROR_REASONS_*, FILE_PROJECT_REPOSITORY_*, PROJECT_OPERATIONS_SERVICE_*
 //   ost_visualizer/application/services/export_service.py:157-189   the three strategies OBJ, DXF and HTML
 //   ost_visualizer/domain/services/file_error_reasons.py   known-cause sentences
@@ -32,36 +38,48 @@ namespace ost_domain
     };
 
     // Where the alert is shown. Picker: the Windows local import (import_handler.py). OpenIn: the file was handed to the app, the Windows
-    // "args" use case: one line "<file name>: <sentence>" (main_window.py:1198) with the format-less sentences of shared/texts.py:863-885.
+    // "args" use case: one line "<file name>: <sentence>" (main_window.py) with the importer's sentence.
     enum class ImportContext
     {
         Picker,
         OpenIn
     };
 
-    // The value of each kind is stable: ImportService uses it as the code of its NSError.
+    // The value of each kind is stable: ImportService uses it as the code of its NSError. The kinds follow the Windows ImportStatus
+    // (application/dtos/import_result.py); INVALID_TAKEOFFS has two sentences on Windows and therefore two kinds here.
     enum class ImportFailureKind
     {
-        Damaged = 1,         // the file cannot be parsed or staged (everything the Windows importer swallows and reports as False)
-        NoBid = 2,           // "No Bid element found in OST file" (Windows: a sentence only the SQL import shows; for the log here)
-        TakeoffGraphInvalid = 3, // duplicate takeoff UID, ParentUID cycle, parent on another page (the same)
-        InvalidReferences = 4,   // "The imported project contains invalid references." (the same)
-        FileNotFound = 5,    // open-in only: the file is not there (use case: "File does not exist.")
-        Unexpected = 6       // a genuinely unexpected condition (a C++ exception, no error at all); never returned by classify_import_failure
+        Damaged = 1,             // DAMAGED: the file cannot be parsed (malformed XML, a DOCTYPE) or the package breaks a rule
+        NoBid = 2,               // NO_BID: well-formed XML without a Bid element
+        TakeoffGraphInvalid = 3, // INVALID_TAKEOFFS: duplicate takeoff UID, ParentUID cycle, parent on another page
+        InvalidReferences = 4,   // INVALID_TAKEOFFS with the references sentence: a row names a page, condition, ... that is not there
+        FileNotFound = 5,        // the file is not there (open-in: "File does not exist."; the picker: see import_failure_text)
+        Unexpected = 6           // UNEXPECTED: the system failed, not the file (the store, a folder, a read, a C++ exception)
     };
 
-    // Maps the raw diagnostic of Core (OstXmlParser, RawBidIntegrity, OspPackage: the constants of Import/ImportDiagnostics.hpp) to a kind.
-    // Anything it does not know is Damaged, as the Windows local import swallows EVERY exception inside import_ost / import_osp
-    // (ost_importer.py:94-107) and shows the "damaged" sentence: that includes a failed store, schema or temporary folder. Unexpected is
-    // never returned here. The raw text is for the log.
+    // Maps the raw diagnostic of Core (OstXmlParser, RawBidIntegrity, OspPackage: the constants of Import/ImportDiagnostics.hpp) to a kind:
+    // the no-bid, takeoff-graph and invalid-references texts to their kind; the diagnostics of a failing SYSTEM (the temporary folder, a
+    // file of the extraction folder that cannot be read, compared or copied, the integer digit limit) to Unexpected, as Windows leaves
+    // import_ost / import_osp through `except Exception` there; anything else describes the FILE and is Damaged (ET.ParseError,
+    // osp_importer._OspFormatError). The raw text is for the log. Never returns FileNotFound.
     ImportFailureKind classify_import_failure(const std::string &raw);
 
-    // The Import Error alert. Picker: every kind but Unexpected is "The <OST|OSP> file is damaged or uses an unsupported format, so it
-    // cannot be imported."; Unexpected is "An unexpected error stopped the import of the <OST|OSP> file. Please check that the file is
-    // valid and try again; if the problem continues, contact support." OpenIn: "<file_name>: " followed by "The file is damaged or uses an
-    // unsupported format, so it cannot be imported." / "An unexpected error stopped the import. Please try again; if the problem
-    // continues, contact support." / "File does not exist." (FileNotFound). `file_name` is the NAME, not the sandbox path; with an empty
-    // name there is no prefix. The per-case SQL-only sentences (no bid, invalid takeoffs, invalid references) are not used.
+    // The kind of a file whose bytes could not be read at all. Missing: FileNotFound. Otherwise what the Windows importer of the format
+    // answers: an .ost that cannot be opened is an OSError of the parse (Unexpected); an .osp lists no members and is refused as a
+    // package ("archive must contain exactly one top-level .ost file; found 0": Damaged).
+    ImportFailureKind import_read_failure_kind(ImportFormat format, bool file_is_missing);
+
+    // The Import Error alert: ONE user sentence, the one the Windows importer reports for the cause.
+    //   Damaged              "The <OST|OSP> file is damaged or uses an unsupported format, so it cannot be imported." (the format of the
+    //                        imported file: a bad embedded .ost makes the OSP file the damaged one)
+    //   NoBid                "The OST file contains no bid, so it cannot be imported."              (also for an .osp: its embedded .ost)
+    //   TakeoffGraphInvalid  "Some takeoffs in the OST file are invalid, so it cannot be imported." (the same)
+    //   InvalidReferences    "The imported project contains invalid references."
+    //   Unexpected           Picker: "An unexpected error stopped the import of the <OST|OSP> file. Please check that the file is valid
+    //                        and try again; if the problem continues, contact support."
+    //                        OpenIn: "An unexpected error stopped the import. Please try again; if the problem continues, contact support."
+    //   FileNotFound         OpenIn: "File does not exist." Picker: as import_read_failure_kind(format, false).
+    // OpenIn puts "<file_name>: " in front. `file_name` is the NAME, not the sandbox path; with an empty name there is no prefix.
     DialogText import_failure_text(ImportFailureKind kind, ImportFormat format, ImportContext context, const std::string &file_name);
 
     // ---- Load ---------------------------------------------------------------------------------------------------------------

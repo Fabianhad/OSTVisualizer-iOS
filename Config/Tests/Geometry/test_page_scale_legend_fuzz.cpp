@@ -6,7 +6,9 @@
 // Register SS-10 (the in-place rewrite): only the accept / refuse decision is compared here, the rewritten text is pinned by test_page_scale_legend.cpp and the fuzz oracle.
 //
 // KNOWN differences from expat, found by this test (review of m1-set-scale), all on documents that no OST writer produces and all in the SAFE direction except the first:
-//   - a DOCTYPE: expat accepts it, the scanner refuses the whole legend (so Set Scale refuses the page: safe, but Windows would have rewritten it);
+//   - a DOCTYPE: expat accepts it, the scanner refuses the whole legend (so Set Scale refuses the page: safe, but Windows would have rewritten it). Parity pass 4: Windows
+//     6ee4760c refuses every DOCTYPE in a legend too (xml_documents.parse_xml_text), so the two apps now agree on those rows; the rows keep the expat verdict they were
+//     recorded with (Windows d1c430a), which is why the DOCTYPE marker is still allowed to differ below;
 //   - an XML declaration whose pseudo-attributes are damaged (`<?xml version="1.;0"?>`): expat refuses, the scanner only looks for `<?xml` + blank + `?>` and accepts;
 //   - a name with a colon (an unbound prefix, `a:b`, `x:`): expat refuses (namespace processing), the scanner takes ':' as a name character and accepts;
 //   - a default namespace declaration (`xmlns="urn:x"`): xml.etree reads the root as {urn:x}Legends and Windows refuses it as "not a Legends root", and it does not take a

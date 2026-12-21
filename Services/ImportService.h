@@ -15,7 +15,7 @@ extern NSNotificationName const OSTRenderConfigChangedNotification;
 
 + (NSURL *)databaseURL;
 // NO with *error in OSTImportErrorDomain: the code is the ost_domain::ImportFailureKind and the description is the one user sentence of the
-// Windows local import (EXP-21). The parser / validation / store reason is only logged.
+// Windows local import for that cause (EXP-21; per cause since parity pass 4). The parser / validation / store reason is only logged.
 + (BOOL)importOSTFile:(NSURL *)fileURL error:(NSError **)error;
 + (BOOL)importOSPFile:(NSURL *)fileURL error:(NSError **)error;
 
