@@ -1656,23 +1656,23 @@
     "job11_note": "Updated 2026-11-28 (job 11): the counts of this block are those of parity pass 3 (176 / 23 / 13 / 0 / 1 / 7); the split after job 11: no status of the 220 changed (176 fixed, 23 fixed-ui-unverified, 0 blocked-needs-decision, 13 wont-fix, 1 cannot-reproduce, 7 no-longer-divergent; EXP-21 was never wont-fix: it stays fixed-ui-unverified). EXP-21's alert wording is now the Windows wording (owner decision of 2026-11-28); the item stays on the fixed-ui-unverified list."
   },
   "tests": {
-    "total": 3017,
-    "total_with_boolean": 3029,
+    "total": 3041,
+    "total_with_boolean": 3053,
     "harness_selftests": 10,
-    "ios_behavior_tests": 2999,
+    "ios_behavior_tests": 3031,
     "ios_behavior_tests_before_job": 0,
     "areas": {
       "Browser": {
-        "tests": 91,
-        "tests_with_boolean": 91
+        "tests": 118,
+        "tests_with_boolean": 118
       },
       "Conditions": {
         "tests": 576,
         "tests_with_boolean": 576
       },
       "Export": {
-        "tests": 110,
-        "tests_with_boolean": 119
+        "tests": 112,
+        "tests_with_boolean": 121
       },
       "Formatting": {
         "tests": 151,
@@ -1687,8 +1687,8 @@
         "tests_with_boolean": 10
       },
       "Import": {
-        "tests": 308,
-        "tests_with_boolean": 308
+        "tests": 311,
+        "tests_with_boolean": 311
       },
       "Meshing": {
         "tests": 107,
@@ -2184,6 +2184,13 @@
       "Import": "308->311",
       "run": "MSVC Debug, 12 of 12 areas, 2026-12-21",
       "not_run": "clang, Manifold, CI"
+    },
+    "areas_note_2026_12_21": "follow-up round: Browser 118 and Export 112 (121 with Manifold, derived); the Browser 91 and Import 308 that stood here were the job-11 figures, which pass 4 had not updated (96 and 311 after pass 4); ios_behavior_tests is the total minus the 10 harness self-tests",
+    "node_test": {
+      "file": "Config/Tests/Export/viewer_clipping_node_test.js",
+      "checks": 159,
+      "ctest_entry": "ExportViewerClippingNode (only when node is found)",
+      "counted_in_total": false
     }
   },
   "verification": [
@@ -2418,6 +2425,15 @@
       "the unexpected sentence and the invalid-references sentence on a device: they need a failing database, a full disk or a hand-damaged file; host tests only.",
       "the ruff commits of Windows (`8d628058`, `4fc0681f`, `6ee4760c`, `1adb24bb`): their message says behaviour-identical apart from the listed exceptions; that was accepted. Read in full: the importers, `xml_documents.py`, `import_result.py`, the two import callers, the overlay modules, `page_operations.py`, `viewer.html`; every iOS string literal was compared with the Windows texts of both ends of the range.",
       "no independent review of this pass."
+    ],
+    "followup_q4": [
+      "**the Objective-C++ of this round was compiled by nothing.** `Controllers/DatabaseViewController.mm` (the search field, the status line, `_applyFilter`, `_dialogPresenter`, a C++ member in the `@implementation` block). The stub syntax check of the earlier jobs (`check_objc`) needs the zig toolchain, which is not on this computer, and the round was told not to install tools. GitHub \"Build IPA\" compiles it against the real SDK once the owner pushes.",
+      "**GitHub \"Build IPA\"**: not run (nothing was pushed). To do: commit, push, wait for the run, check the host-test step (12 of 12 areas on AppleClang, expected 3041 tests in total, plus the ctest entry `ExportViewerClippingNode` if the runner has `node`: 13 of 13 then) and `BUILD SUCCEEDED`, then run the IPA verifier on the artifact.",
+      "**the clang host build (fused multiply-add) and the Manifold build**: not run; the changed Core code has no floating point and no boolean operation, so 3053 with Manifold is derived.",
+      "**the page in a mobile browser**: the renders were made in headless Edge 159 on Windows with software WebGL. Safari on iOS (its depth buffer, its touch controls, the new zoom-out limit) was not run: rows P6-10 to P6-12.",
+      "**the Projects filter on a device**: nothing of the search field, the keyboard, the rotation, the status line or the dialogs while the field is active was run: rows P6-01 to P6-09. The one known risk is the presenting rule (`_dialogPresenter`); rows P6-05 and P6-06 test it.",
+      "**XcodeGen spec validation**: no XcodeGen on this computer; `project.yml` did not change and still parses as YAML.",
+      "**no independent review** of this round."
     ]
   },
   "systems": [
@@ -3753,13 +3769,15 @@
         "id": "Q4-1",
         "question": "HTML export: fit the near and far planes like the Windows viewer?",
         "default": "not ported: the iOS viewer keeps its fixed planes",
-        "state": "open"
+        "state": "resolved",
+        "resolved": "2026-12-21, follow-up round: reproduced and ported"
       },
       {
         "id": "Q4-2",
         "question": "Projects screen: add the Windows filter bar?",
         "default": "not built",
-        "state": "open"
+        "state": "resolved",
+        "resolved": "2026-12-21, follow-up round: the Project Name filter is built; Job No., Estimator and Job Status are not (F1-1)"
       },
       {
         "id": "Q4-3",
@@ -3771,6 +3789,32 @@
         "id": "Q4-4",
         "question": "Layers sheet: delete several layers at once?",
         "default": "not built: one layer at a time",
+        "state": "open"
+      }
+    ],
+    "owner_questions_followup_2026_12_21": [
+      {
+        "id": "F1-1",
+        "question": "Projects filter: add Job No., Estimator and Job Status?",
+        "default": "not built: Project Name only",
+        "state": "open"
+      },
+      {
+        "id": "F1-2",
+        "question": "Projects filter: should accents be ignored?",
+        "default": "as Windows: accents count",
+        "state": "open"
+      },
+      {
+        "id": "F1-3",
+        "question": "Keep the Node test in ctest?",
+        "default": "kept",
+        "state": "open"
+      },
+      {
+        "id": "F1-4",
+        "question": "Hardware keyboard: a Find shortcut for the Projects filter?",
+        "default": "not built",
         "state": "open"
       }
     ]
@@ -5308,8 +5352,26 @@
         "P4-02": "P5-01",
         "P4-04": "P5-02"
       },
-      "status": "pending, no build yet (not covered by the owner waiver of 2026-11-28)",
+      "status": "pending, not run; build: GitHub Build IPA run 50904502697 on main 8eb2a2a (not covered by the owner waiver of 2026-11-28)",
       "file": "DEVICE_CHECKS.md, section 'Parity pass 4 checks (new on 2026-12-21)'"
+    },
+    "followup_q4_device_checks": {
+      "rows": [
+        "P6-01",
+        "P6-02",
+        "P6-03",
+        "P6-04",
+        "P6-05",
+        "P6-06",
+        "P6-07",
+        "P6-08",
+        "P6-09",
+        "P6-10",
+        "P6-11",
+        "P6-12"
+      ],
+      "status": "pending, no build yet (not covered by the owner waiver of 2026-11-28)",
+      "file": "DEVICE_CHECKS.md, section 'Follow-up round checks: Projects filter and HTML export planes (new on 2026-12-21)'"
     }
   },
   "active_blockers": [
@@ -6876,12 +6938,14 @@
       {
         "id": "Q4-1",
         "question": "HTML export: fit the near and far planes like the Windows viewer?",
-        "default": "not ported: the iOS viewer keeps its fixed planes"
+        "default": "not ported: the iOS viewer keeps its fixed planes",
+        "resolved": "2026-12-21, follow-up round: ported in the working tree (see followup_q4_2026_12_21)"
       },
       {
         "id": "Q4-2",
         "question": "Projects screen: add the Windows filter bar?",
-        "default": "not built"
+        "default": "not built",
+        "resolved": "2026-12-21, follow-up round: ported in the working tree (see followup_q4_2026_12_21)"
       },
       {
         "id": "Q4-3",
@@ -6914,6 +6978,63 @@
       "device rows P5-01 to P5-06",
       "independent review"
     ],
+    "milestones": {
+      "M1": "done, merged (c95f721)",
+      "M2": "not started",
+      "M3": "not started",
+      "M4": "not started"
+    },
+    "committed_later": "e2dc121 (documents) and 8eb2a2a (code) on main, pushed 2026-12-21; GitHub Build IPA run 50904502697 on 8eb2a2a: success (host tests and the unsigned Release build); the IPA was not downloaded or checked with the verifier, the log was not read for counts or warnings"
+  },
+  "followup_q4_2026_12_21": {
+    "date": "2026-12-21",
+    "job": "job 13 (follow-up round Q4-1, Q4-2)",
+    "branch": "main at 8eb2a2a; working tree only, NOT committed, NOT pushed",
+    "windows": {
+      "head": "d9c61645",
+      "note": "read-only; clean at the start and at the end"
+    },
+    "method": "one session, no worktree, no stash; tests first; every changed file keeps its line endings",
+    "q4_1": {
+      "reproduced": true,
+      "finding": "**Q4-1 reproduced.** The page of `Core/Export/threejs_writer.cpp` had fixed planes (near 0.1, far 100000) and a 24-bit depth buffer, so one depth step is about distance squared / (near x 2^24): 21 in at 6000 in, 86 in at 12000 in. A generated scene (an 8 in slab, top at 128 in, 2400 in square times a scale, over three red columns whose tops are 8, 9 and 20 in under the slab top; camera above, looking down at an angle) was rendered with the unchanged page in headless Edge 159 (software WebGL, 800 x 600, three 0.150.0). Red pixels are columns that show through the slab: none at 3000 in; 520 (0.7 % of the model's pixels) at 6000 in; 1797 (9.2 %) at 12000 in; 289 (9.2 %) at 30000 in; 64 (17.4 %) at 90000 in; scale 4: 21527 (10.7 %) at 15000 in, 3492 (12.5 %) at 40000 in; scale 10: 34393 (15.9 %) at 36000 in, 6439 (18.7 %) at 90000 in; and at 150000 in the model was gone (behind the far plane). iOS draws no edge lines and no page plane, so the hidden-edge leak of Windows cannot occur; the leak of hidden FACES does.",
+      "ported": "**Ported: the near and far fit of the Windows viewer (`a2c32217`, `viewer.html`), same constants and logic.** `buildClippingBounds` (depth padding max(radius x 0.05, 1), near-box padding max(radius x 0.02, 0.5), smallest near max(radius / 10000, 0.01)), `getSceneClippingBounds` (fallback box of 1000 around the camera target, radius at least 1), `getSceneDepthRange`, `getNearestDrawnDistance` (the nearest visible mesh box, cached per matrix), `updateCameraClipping` (near = max(smallest near, nearest drawn x min(0.5, cos(half diagonal) x 0.9)), far fitted to the padded scene box, or to the centre distance and radius when the camera is inside it; applied when a plane moves by more than 0.1 %), called once after the meshes exist, every frame after the controls and on a resize; the camera starts with near = smallest near and far = radius x 10, and the zoom-out stops at radius x 100 (`controls.maxDistance`). Differences from the Windows page, each because the iOS page lacks the thing: the box is the minimum and maximum of the vertices, computed in the page (`getSceneBounds`; Windows reads the same numbers from the `bounds` of its scene, which the iOS scene text does not carry, so the scene text stays byte-equal to the Windows oracle); no page plane is added to the box; no edge pixel span is updated (no edge lines); no reset-view call (no such button).",
+      "after": "After the change the same renders show 0 red pixels at every distance and the model at 150000 in (12391 pixels). Close zoom is unchanged: at 300 in and 800 in 0 of 480000 pixels differ between the old and the new page; at 1500 in 23 pixels and at 3000 in 1035 pixels differ, and a reference render of the OLD page with tight fixed planes (700 and 6000) equals the NEW page pixel for pixel at both distances, so those differences are depth errors of the old page that are gone.",
+      "tests": "Tests first: `ThreeJsViewer.NearAndFarPlanesAreFittedLikeTheWindowsViewer` and `ThreeJsViewer.SceneJsonKeepsItsKeysWithTheClippingFit` (`Config/Tests/Export/test_threejs_writer.cpp`; 2 of 112 failed before the change, 23 checks), and `Config/Tests/Export/viewer_clipping_node_test.js` (Node, 159 checks: the port of the Windows test `test_camera_near_plane_follows_the_nearest_drawn_object`, the scene box, and the whole fit on the reproduced scene at three scales and nine distances; against the old page it stops with \"the page has no function getNearestDrawnDistance\"). `Config/Tests/Export/area.cmake` adds it to ctest as `ExportViewerClippingNode` when a `node` program is found; it is not part of the host test count."
+    },
+    "q4_2": {
+      "rules": "**Q4-2 ported: the Project Name filter of the Windows filter bar (`831c1d6b`).** Rule (`project_filter.py`, `project_tree_view.apply_filter`), now `Core/Domain/ProjectFilter.{hpp,cpp}`: the text is stripped (Python `str.strip()`) and casefolded (`str.casefold()`, full Unicode case folding: sharp s equals ss); a bid is shown when that text is contained in its casefolded shown name (`Bid <uid>` for an empty name) or in the casefolded shown name of its folder; the whole text is ONE part (several words are not split and must appear in the typed order, inner spaces count); accents are NOT folded and nothing is normalised (`ecole` does not find `Ecole` with an acute accent), as on Windows; regex and wildcard characters are plain text; a text of only whitespace is no filter. A folder is shown when one of its bids is shown, so an empty folder is hidden while a filter is active; the loaded order of folders and bids stays. The line above the list reads `{shown} of {total} projects`, `{shown} of 1 project` or `No projects match the filters.` (the Windows texts). The list is filtered 200 ms after the last key and at once when the box is emptied. Folders with a shown bid are opened while a filter is active and the folders that were open before come back when it clears. The filter text stays across reloads of the list (import, delete, move, coming back from a bid), as it stays across SQL refreshes on Windows; it is not stored between app starts (Windows does not store it either).",
+      "screen": "Screen (`Controllers/DatabaseViewController.mm`): a search field in the navigation bar (`UISearchController`, placeholder `Project Name`, the Windows tooltip as accessibility hint, the system clear and Cancel buttons), the status line as the table header, and `_applyFilter`, which hands the loaded list to the Core function and shows the result; the table code (sections, rows, open, swipe delete, context menus, folder rename and delete) reads the filtered arrays unchanged. `Move to Folder` lists every loaded folder, also the hidden ones. While the search field is active, alerts, menus and the file picker are presented from the search controller (`_dialogPresenter`), because a controller that presents the search field cannot present a second controller.",
+      "differences_from_windows": "Differences from Windows, with the reason: (1) only Project Name: Job No., Estimator and Job Status are not built, because the iOS browser loads the UID, name, folder and bid number of a bid and shows none of those three; (2) no Ctrl+F and Escape: the Cancel button of the search field clears it; (3) the folder header keeps its `(n)` and counts the shown bids; (4) iOS has no persistent selection in the list, so the Windows rule \"a selection that is filtered out is cleared\" has nothing to do; (5) no grouping by job status exists on iOS.",
+      "tests": "Tests first: `Config/Tests/Browser/test_project_filter.cpp`, 22 tests (`ProjectFilter.*` 9: empty filter, part of the name without case, surrounding spaces, several words, special characters, Unicode case, accents, the folder name, text that is not UTF-8; `ProjectFilterList.*` 11: no filter, a folder with a match, a folder name that matches, empty folders, orphans, the shown name, no match, the status texts, repeatability, a list of 55000 bids in order, very long text; `ProjectFilterUi.*` 2: texts and delay, open folders). Against a stub of the new module 20 of the 22 failed (the two that passed need no logic: the constants, and \"an empty folder is hidden\", for which the stub's empty answer is right). The Windows tests of the name box in `test_project_filter.py` are all ported."
+    },
+    "status_counts": "unchanged: 176 fixed / 23 fixed-ui-unverified / 0 blocked-needs-decision / 13 wont-fix / 1 cannot-reproduce / 7 no-longer-divergent",
+    "tests": {
+      "msvc_before": 3017,
+      "msvc_after": 3041,
+      "with_boolean_derived": 3053,
+      "red_first": "Export 2 failed of 112; Browser 20 failed of 118 (stub of the new module); the Node test stops on the old page",
+      "node_checks": 159
+    },
+    "verification_done": [
+      "host tests on MSVC (Debug): 12 of 12 areas, 3041 tests",
+      "the Node test of the page (159 checks), directly and through ctest",
+      "renders of the old and the new page in headless Edge 159 at ten far and four close distances",
+      "git diff --check",
+      "line endings of every changed file",
+      "JSON and plist validity",
+      "sha256 of the real Windows database, settings and log before and after"
+    ],
+    "verification_not_done": [
+      "any compile of the Objective-C++ change",
+      "GitHub Build IPA",
+      "clang and Manifold host builds",
+      "XcodeGen spec validation",
+      "the page in a mobile browser",
+      "device rows P6-01 to P6-12",
+      "independent review"
+    ],
+    "files": "`Core/Export/threejs_writer.cpp`, `Core/Domain/ProjectFilter.hpp` (new), `Core/Domain/ProjectFilter.cpp` (new), `Controllers/DatabaseViewController.mm`; tests `Config/Tests/Export/test_threejs_writer.cpp`, `Config/Tests/Export/viewer_clipping_node_test.js` (new), `Config/Tests/Export/area.cmake` (new), `Config/Tests/Browser/test_project_filter.cpp` (new). The two new Core files are found by the globs of `project.yml` and of `Config/Tests/CMakeLists.txt`; no project file changed.",
     "milestones": {
       "M1": "done, merged (c95f721)",
       "M2": "not started",

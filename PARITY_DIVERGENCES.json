@@ -25700,7 +25700,13 @@
     "text": "Windows `a2c32217` fits the near plane of its HTML viewer per frame so that slabs do not flicker when zoomed far out. The iOS HTML export is its own small viewer with fixed planes (near 0.1, far 100000). On a very large model seen from far away its faces can flicker. Porting the fit is a small change of `Core/Export/threejs_writer.cpp` with host tests; the edges, the buttons and the themes of the Windows viewer are a larger job.",
     "default": "not ported: the iOS viewer keeps its fixed planes",
     "where": "`Core/Export/threejs_writer.cpp`; Windows `presentation/visualization/renderers/threejs/viewer.html` (`updateCameraClipping`)",
-    "state": "open"
+    "state": "resolved",
+    "resolution": {
+     "date": "2026-12-21",
+     "round": "follow-up round Q4-1, Q4-2",
+     "outcome": "ported (reproduced first); working tree, not committed",
+     "see": "followup1.items F1-Q4-1"
+    }
    },
    {
     "id": "Q4-2",
@@ -25708,7 +25714,13 @@
     "text": "Windows `831c1d6b` filters the project grid by Project Name, Job No., Estimator and Job Status. The iOS Projects screen lists folders and bids by name only. A name filter (a search field) would be the small version; Estimator and Job Status need data the iOS browser does not load today.",
     "default": "not built",
     "where": "`Controllers/DatabaseViewController.mm`; Windows `presentation/components/project_filter.py`",
-    "state": "open"
+    "state": "resolved",
+    "resolution": {
+     "date": "2026-12-21",
+     "round": "follow-up round Q4-1, Q4-2",
+     "outcome": "ported in part: the Project Name filter; Job No., Estimator and Job Status are not built (F1-1); working tree, not committed",
+     "see": "followup1.items F1-Q4-2"
+    }
    },
    {
     "id": "Q4-3",
@@ -25776,6 +25788,243 @@
    "Job 11 rule superseded for the import alerts only: 'every local failure shows the damaged sentence' was the Windows d1c430a behaviour; Windows 6122c2ec names the cause and iOS follows. The rule 'one user sentence, the technical reason goes to the log only' is unchanged.",
    "M2 is NOT started (no clipboard, backout or snap code exists in the repo; SnapKind has only None and Grid). No M2 report exists in the repo or its documents.",
    "The iOS-only XML limit 'a DOCTYPE with declarations' is gone: Windows refuses every DOCTYPE, so 17 oracle lines moved from L (limit) to E (Windows rejects) and 130 lines from O (accepted) to E; 2 L lines remain (declared encodings ISO-8859-15 and cp1251)."
+  ]
+ },
+ "followup1": {
+  "header": {
+   "title": "Follow-up round: Q4-1 and Q4-2 (2026-12-21)",
+   "date": "2026-12-21",
+   "job": "job 13 (follow-up round Q4-1, Q4-2)",
+   "iosStart": "main 8eb2a2a",
+   "windowsHead": "d9c61645",
+   "state": "working tree only, NOT committed, NOT pushed, no CI run, no device run",
+   "basis": "iOS `main` at `8eb2a2a` (equal to `origin/main`, clean), Windows `main` at `d9c61645` (clean, read-only git). Since the pass-4 documents were written, pass 4 was committed (`e2dc121` documents, `8eb2a2a` code), pushed to `main`, and GitHub \"Build IPA\" run `50904502697` on `8eb2a2a` ended in success (host tests and the unsigned Release build; the first compile of the changed `Services/ImportService.mm`). The IPA of that run was not downloaded or checked with the verifier and its log was not read for test counts or warnings. **Nothing of this follow-up round is committed or pushed (the owner commits); no CI run and no device run exist for it.**"
+  },
+  "items": [
+   {
+    "id": "F1-Q4-1",
+    "question": "Q4-1",
+    "area": "HTML export",
+    "windowsCommits": [
+     "a2c32217"
+    ],
+    "windowsRefs": [
+     "ost_visualizer/presentation/visualization/renderers/threejs/templates/viewer.html (buildClippingBounds, getSceneClippingBounds, getSceneDepthRange, getNearestDrawnDistance, updateCameraClipping)",
+     "tests/presentation/visualization/renderers/threejs/test_threejs_renderer.py::test_camera_near_plane_follows_the_nearest_drawn_object"
+    ],
+    "class": "PORT",
+    "result": "ported",
+    "reproduced": true,
+    "finding": "**Q4-1 reproduced.** The page of `Core/Export/threejs_writer.cpp` had fixed planes (near 0.1, far 100000) and a 24-bit depth buffer, so one depth step is about distance squared / (near x 2^24): 21 in at 6000 in, 86 in at 12000 in. A generated scene (an 8 in slab, top at 128 in, 2400 in square times a scale, over three red columns whose tops are 8, 9 and 20 in under the slab top; camera above, looking down at an angle) was rendered with the unchanged page in headless Edge 159 (software WebGL, 800 x 600, three 0.150.0). Red pixels are columns that show through the slab: none at 3000 in; 520 (0.7 % of the model's pixels) at 6000 in; 1797 (9.2 %) at 12000 in; 289 (9.2 %) at 30000 in; 64 (17.4 %) at 90000 in; scale 4: 21527 (10.7 %) at 15000 in, 3492 (12.5 %) at 40000 in; scale 10: 34393 (15.9 %) at 36000 in, 6439 (18.7 %) at 90000 in; and at 150000 in the model was gone (behind the far plane). iOS draws no edge lines and no page plane, so the hidden-edge leak of Windows cannot occur; the leak of hidden FACES does.",
+    "change": "**Ported: the near and far fit of the Windows viewer (`a2c32217`, `viewer.html`), same constants and logic.** `buildClippingBounds` (depth padding max(radius x 0.05, 1), near-box padding max(radius x 0.02, 0.5), smallest near max(radius / 10000, 0.01)), `getSceneClippingBounds` (fallback box of 1000 around the camera target, radius at least 1), `getSceneDepthRange`, `getNearestDrawnDistance` (the nearest visible mesh box, cached per matrix), `updateCameraClipping` (near = max(smallest near, nearest drawn x min(0.5, cos(half diagonal) x 0.9)), far fitted to the padded scene box, or to the centre distance and radius when the camera is inside it; applied when a plane moves by more than 0.1 %), called once after the meshes exist, every frame after the controls and on a resize; the camera starts with near = smallest near and far = radius x 10, and the zoom-out stops at radius x 100 (`controls.maxDistance`). Differences from the Windows page, each because the iOS page lacks the thing: the box is the minimum and maximum of the vertices, computed in the page (`getSceneBounds`; Windows reads the same numbers from the `bounds` of its scene, which the iOS scene text does not carry, so the scene text stays byte-equal to the Windows oracle); no page plane is added to the box; no edge pixel span is updated (no edge lines); no reset-view call (no such button).",
+    "after": "After the change the same renders show 0 red pixels at every distance and the model at 150000 in (12391 pixels). Close zoom is unchanged: at 300 in and 800 in 0 of 480000 pixels differ between the old and the new page; at 1500 in 23 pixels and at 3000 in 1035 pixels differ, and a reference render of the OLD page with tight fixed planes (700 and 6000) equals the NEW page pixel for pixel at both distances, so those differences are depth errors of the old page that are gone.",
+    "iosRefs": [
+     "Core/Export/threejs_writer.cpp"
+    ],
+    "tests": [
+     "Config/Tests/Export/test_threejs_writer.cpp: ThreeJsViewer.NearAndFarPlanesAreFittedLikeTheWindowsViewer",
+     "Config/Tests/Export/test_threejs_writer.cpp: ThreeJsViewer.SceneJsonKeepsItsKeysWithTheClippingFit",
+     "Config/Tests/Export/viewer_clipping_node_test.js (Node, 159 checks; ctest entry ExportViewerClippingNode via Config/Tests/Export/area.cmake)"
+    ],
+    "reproduction": {
+     "browser": "headless Edge 159, software WebGL, 800 x 600, three 0.150.0",
+     "columns": [
+      "scale",
+      "camera distance (in)",
+      "red pixels before",
+      "share of the model's pixels before (%)",
+      "red pixels after"
+     ],
+     "rows": [
+      [
+       1,
+       3000,
+       0,
+       0.0,
+       0
+      ],
+      [
+       1,
+       6000,
+       520,
+       0.7,
+       0
+      ],
+      [
+       1,
+       12000,
+       1797,
+       9.2,
+       0
+      ],
+      [
+       1,
+       30000,
+       289,
+       9.2,
+       0
+      ],
+      [
+       1,
+       90000,
+       64,
+       17.4,
+       0
+      ],
+      [
+       4,
+       15000,
+       21527,
+       10.7,
+       0
+      ],
+      [
+       4,
+       40000,
+       3492,
+       12.5,
+       0
+      ],
+      [
+       10,
+       36000,
+       34393,
+       15.9,
+       0
+      ],
+      [
+       10,
+       90000,
+       6439,
+       18.7,
+       0
+      ],
+      [
+       10,
+       150000,
+       "model not drawn (behind the far plane)",
+       null,
+       0
+      ]
+     ],
+     "closeZoomPixelsDiffering": {
+      "300": 0,
+      "800": 0,
+      "1500": 23,
+      "3000": 1035,
+      "note": "of 480000; at 1500 and 3000 the new page equals a reference render of the old page with tight fixed planes (700, 6000) pixel for pixel"
+     }
+    },
+    "needsDeviceCheck": true,
+    "deviceChecks": "P6-10, P6-11, P6-12",
+    "commits": []
+   },
+   {
+    "id": "F1-Q4-2",
+    "question": "Q4-2",
+    "area": "project browser",
+    "windowsCommits": [
+     "831c1d6b"
+    ],
+    "windowsRefs": [
+     "ost_visualizer/presentation/components/project_filter.py",
+     "ost_visualizer/presentation/components/project_filter_bar.py",
+     "ost_visualizer/presentation/components/project_tree_view.py (apply_filter, _show_filter_status, _restore_expanded_nodes)",
+     "ost_visualizer/presentation/texts.py:1361-1381",
+     "tests/presentation/components/test_project_filter.py"
+    ],
+    "class": "PORT (in part)",
+    "result": "ported: Project Name filter; not built: Job No., Estimator, Job Status",
+    "rules": "**Q4-2 ported: the Project Name filter of the Windows filter bar (`831c1d6b`).** Rule (`project_filter.py`, `project_tree_view.apply_filter`), now `Core/Domain/ProjectFilter.{hpp,cpp}`: the text is stripped (Python `str.strip()`) and casefolded (`str.casefold()`, full Unicode case folding: sharp s equals ss); a bid is shown when that text is contained in its casefolded shown name (`Bid <uid>` for an empty name) or in the casefolded shown name of its folder; the whole text is ONE part (several words are not split and must appear in the typed order, inner spaces count); accents are NOT folded and nothing is normalised (`ecole` does not find `Ecole` with an acute accent), as on Windows; regex and wildcard characters are plain text; a text of only whitespace is no filter. A folder is shown when one of its bids is shown, so an empty folder is hidden while a filter is active; the loaded order of folders and bids stays. The line above the list reads `{shown} of {total} projects`, `{shown} of 1 project` or `No projects match the filters.` (the Windows texts). The list is filtered 200 ms after the last key and at once when the box is emptied. Folders with a shown bid are opened while a filter is active and the folders that were open before come back when it clears. The filter text stays across reloads of the list (import, delete, move, coming back from a bid), as it stays across SQL refreshes on Windows; it is not stored between app starts (Windows does not store it either).",
+    "screen": "Screen (`Controllers/DatabaseViewController.mm`): a search field in the navigation bar (`UISearchController`, placeholder `Project Name`, the Windows tooltip as accessibility hint, the system clear and Cancel buttons), the status line as the table header, and `_applyFilter`, which hands the loaded list to the Core function and shows the result; the table code (sections, rows, open, swipe delete, context menus, folder rename and delete) reads the filtered arrays unchanged. `Move to Folder` lists every loaded folder, also the hidden ones. While the search field is active, alerts, menus and the file picker are presented from the search controller (`_dialogPresenter`), because a controller that presents the search field cannot present a second controller.",
+    "differences": "Differences from Windows, with the reason: (1) only Project Name: Job No., Estimator and Job Status are not built, because the iOS browser loads the UID, name, folder and bid number of a bid and shows none of those three; (2) no Ctrl+F and Escape: the Cancel button of the search field clears it; (3) the folder header keeps its `(n)` and counts the shown bids; (4) iOS has no persistent selection in the list, so the Windows rule \"a selection that is filtered out is cleared\" has nothing to do; (5) no grouping by job status exists on iOS.",
+    "iosRefs": [
+     "Core/Domain/ProjectFilter.hpp",
+     "Core/Domain/ProjectFilter.cpp",
+     "Controllers/DatabaseViewController.mm"
+    ],
+    "tests": [
+     "Config/Tests/Browser/test_project_filter.cpp (22 tests: ProjectFilter.* 9, ProjectFilterList.* 11, ProjectFilterUi.* 2)"
+    ],
+    "needsDeviceCheck": true,
+    "deviceChecks": "P6-01 to P6-09",
+    "commits": []
+   }
+  ],
+  "ownerQuestions": [
+   {
+    "id": "F1-1",
+    "question": "Projects filter: add Job No., Estimator and Job Status?",
+    "text": "The Windows bar has four filters. The iOS browser would have to load three more columns per bid (`hierarchy` reader, `BidSummary`) and show two pickers built from the loaded bids.",
+    "default": "not built: Project Name only",
+    "state": "open"
+   },
+   {
+    "id": "F1-2",
+    "question": "Projects filter: should accents be ignored?",
+    "text": "Windows compares casefolded text, so `ecole` does not find a name written with an accented E. iOS users may expect the system search behaviour, which ignores accents. Ignoring them would be a deliberate difference from Windows.",
+    "default": "as Windows: accents count",
+    "state": "open"
+   },
+   {
+    "id": "F1-3",
+    "question": "Keep the Node test in ctest?",
+    "text": "`Config/Tests/Export/area.cmake` registers `ExportViewerClippingNode` when `node` is found, so the GitHub run shows 13 ctest entries instead of 12 if the runner has Node. Without Node the entry is left out and nothing fails.",
+    "default": "kept",
+    "state": "open"
+   },
+   {
+    "id": "F1-4",
+    "question": "Hardware keyboard: a Find shortcut for the Projects filter?",
+    "text": "Windows has Ctrl+F and Escape. iOS has the search field and its Cancel button; a Command-F key command for iPad keyboards is not built.",
+    "default": "not built",
+    "state": "open"
+   }
+  ],
+  "tests": {
+   "msvc_before": 3017,
+   "msvc_after": 3041,
+   "with_boolean_derived": 3053,
+   "areas": {
+    "Browser": [
+     96,
+     118
+    ],
+    "Export": [
+     110,
+     112
+    ]
+   },
+   "red_first": "Export 2 failed of 112; Browser 20 failed of 118 (against a stub of the new module); the Node test stops on the old page",
+   "node_checks": 159
+  },
+  "deviceRows": [
+   "P6-01",
+   "P6-02",
+   "P6-03",
+   "P6-04",
+   "P6-05",
+   "P6-06",
+   "P6-07",
+   "P6-08",
+   "P6-09",
+   "P6-10",
+   "P6-11",
+   "P6-12"
+  ],
+  "notVerified": [
+   "**the Objective-C++ of this round was compiled by nothing.** `Controllers/DatabaseViewController.mm` (the search field, the status line, `_applyFilter`, `_dialogPresenter`, a C++ member in the `@implementation` block). The stub syntax check of the earlier jobs (`check_objc`) needs the zig toolchain, which is not on this computer, and the round was told not to install tools. GitHub \"Build IPA\" compiles it against the real SDK once the owner pushes.",
+   "**GitHub \"Build IPA\"**: not run (nothing was pushed). To do: commit, push, wait for the run, check the host-test step (12 of 12 areas on AppleClang, expected 3041 tests in total, plus the ctest entry `ExportViewerClippingNode` if the runner has `node`: 13 of 13 then) and `BUILD SUCCEEDED`, then run the IPA verifier on the artifact.",
+   "**the clang host build (fused multiply-add) and the Manifold build**: not run; the changed Core code has no floating point and no boolean operation, so 3053 with Manifold is derived.",
+   "**the page in a mobile browser**: the renders were made in headless Edge 159 on Windows with software WebGL. Safari on iOS (its depth buffer, its touch controls, the new zoom-out limit) was not run: rows P6-10 to P6-12.",
+   "**the Projects filter on a device**: nothing of the search field, the keyboard, the rotation, the status line or the dialogs while the field is active was run: rows P6-01 to P6-09. The one known risk is the presenting rule (`_dialogPresenter`); rows P6-05 and P6-06 test it.",
+   "**XcodeGen spec validation**: no XcodeGen on this computer; `project.yml` did not change and still parses as YAML.",
+   "**no independent review** of this round."
+  ],
+  "notes": [
+   "No status of the 220 items changed: 176 fixed / 23 fixed-ui-unverified / 0 blocked-needs-decision / 13 wont-fix / 1 cannot-reproduce / 7 no-longer-divergent.",
+   "Pass 4 was committed after its documents were written: e2dc121 (documents), 8eb2a2a (code), pushed to main; GitHub Build IPA run 50904502697 on 8eb2a2a: success. Its IPA is not checked with the verifier yet.",
+   "Q4-3 and Q4-4 of parity4.ownerQuestions stay open."
   ]
  }
 }
