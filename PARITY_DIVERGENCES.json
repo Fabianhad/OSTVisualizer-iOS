@@ -2,7 +2,7 @@
  "header": {
   "title": "iOS vs Windows parity divergences (machine-readable twin of PARITY_MAP.md)",
   "schemaVersion": 3,
-  "updated": "2026-11-28",
+  "updated": "2026-12-21",
   "format": "Top level was a bare list of 216 records until the Phase 1 map (2026-11-15); since 2026-11-16 it is {header, items}. Record fields are unchanged; optional fields added over time: decision, queueNote, closedReason, crossReference, rebaseline (2026-11-16). Final pass 2026-11-18 (schemaVersion 3): status now holds the FINAL outcome (fixed, fixed-ui-unverified, blocked-needs-decision, wont-fix, cannot-reproduce, no-longer-divergent); statusBefore keeps the earlier value (open, decided or closed); statusWhere (files) and statusNote (what was done, or why not) come from the final result and statusCluster is the internal label of the work package that did the item (kept for traceability); dispositionPhase1 is set only where disposition changed (the 8 blocked-needs-decision items, planned as fix); openQuestions lists the needs-my-decision entries that name the item (kind formal or candidate). The windows.* and ios.* fields of an item describe the two sides AS MAPPED (the iOS side before the fix); the outcome is statusNote/statusWhere. Update 2026-11-19 (schemaVersion stays 3: only optional fields were added, nothing was removed or renamed): on the 23 items decided that day decisionUpdate ({date, outcome, text, codeChange}; outcome keep-ios, port or deviate-from-windows), statusBeforeDecision, decisionTests, decisionTestGap and, on the 4 code changes, codeChangeDetail; the 8 former blocked-needs-decision items also got dispositionBeforeDecision and closedReason (their disposition and status are wont-fix now); possibleWindowsDefect ({where: [file:line], what, scenario, severity, confidence} plus subItem, evidence, suggestedWindowsFix, whereNotes, group) and furtherPossibleWindowsDefects on the items where the research found a Windows problem (12 of the 23 decided items and EXP-17, EXP-M02, LP-22, COND-PLACE-01); openQuestions entries carry state (decided, partly-decided or open), decidedOn, outcome and resolution, and COND-PLACE-01 got its two open notes. The DBP-33 decision text was corrected (decision.userNote, decision.userNoteOriginal, queueNote). Header: decisions2026_11_19 (index of the decisions), counts, needsMyDecision (now the still-open index) and finalOutcome were rewritten. Update 2026-11-20 (job 5; schemaVersion stays 3: optional fields were added and nothing was renamed; the only key that went away is closedReason on EXP-12 and LP-24, see closedReasonBeforeJob5 below): re-baseline from Windows 6d4786f to b9902e6 (header.rebaselineJob5). New optional item fields: windowsFixed (the Windows outcome of each possible Windows defect: {commit, date, outcome (fixed, changed-differently, unchanged, log-only, no-longer-a-defect or mixed), where (file:line at b9902e6), text, records (one per sub-record on IMP-20 and COND-STYLE-02)}), windowsAnswer (DLG-FINITE-01), decisionUpdate2 ({date, job, outcome, text, codeChange, supersedes, tests}), rebaselineJob5 ({date, whyAffected, citationOnly, dispositionNow, iosNow, previous}), codeChangeDetailJob5, statusBeforeJob5 and dispositionBeforeJob5 (the values before job 5 on the 6 items whose status changed), closedReasonBeforeJob5 (the wont-fix text before job 5, on DBP-04, EXP-12, EXP-16, IMP-20, LP-22 and LP-24; on EXP-12 and LP-24, which are fixed now and no longer closed by a decision, the key closedReason itself is gone, on the other four it was rewritten), decisionTestGapBeforeJob5, newPossibleWindowsDefects (COND-ELEV-01), possibleWindowsDefect.stillPossibleWindowsDefect (EXP-17: what stays possible after b9902e6), codeChangeDetail.status (COND-STYLE-02 and COND-ELEV-01: the 2026-11-19 detail is history), in needsMyDecision.open[] the optional keys relatedItem, windowsWhere or windowsWhereNote, closedOn, closedBy and textStatus (the new entries and the closed ones) and in openQuestions[] openHalfClosedOn (DLG-FINITE-01). Inside possibleWindowsDefect the primary text (what, severity, where, windowsStatus) now says what Windows b9902e6 did and the assessment of 2026-11-19 is kept as originalAssessment; decisionUpdate.status and openQuestions[].textStatus / resolutionJob5 mark the 2026-11-19 texts that job 5 superseded. The windows.* block of an item is brought to b9902e6 where Windows changed it (the earlier text is in rebaselineJob5.previous); the ios.* block stays as mapped except on the no-longer-divergent items DBP-04, EXP-16 and LP-22, where it holds the current iOS state (the earlier text is in rebaselineJob5.previous); statusNote, statusWhere and files give the current iOS state. Header: windowsBaseline.headNow, counts (beforeJob5 and possibleWindowsDefectsByOutcome added), decisions2026_11_19.job5Outcome, rebaselineJob5, needsMyDecision and finalOutcome (verification.job5) were rewritten or extended. Windows file:line values of items that are not listed in rebaselineJob5.affectedIds are the 6d4786f (or an earlier) numbering (rebaselineJob5.citationsOfEarlierNumbering), except the windows.where of the six alsoUpdated items EXP-05, LP-15, COND-METRIC-01, LP-18, COND-REF-01 and COND-M08, which was renumbered to b9902e6 (rebaselineJob5.alsoUpdated.why). Update 2026-11-21 (job 6; schemaVersion stays 3: only optional fields were added, nothing was removed or renamed): on the records touched by the re-baseline to Windows 49a2d59 (COND-M08, COND-ELEV-01, DLG-FINITE-01, COND-STYLE-02, IMP-20) decisionUpdate3 ({date, job, outcome, text, codeChange, supersedes, tests}), rebaselineJob6 ({date, whyAffected, citationOnly, dispositionNow, iosNow, previous, citationsNote}) and, on COND-M08, COND-ELEV-01 and DLG-FINITE-01, codeChangeDetailJob6 ({filesChanged, testsAdded, testsRemoved or testsChanged, failingFirst, review, residualRisk, status}) and possibleWindowsDefectsJob6 ([{subItem, where, what, severity, confidence, windowsStatus, ported}]); COND-ELEV-01 also windowsFixedJob6 (what Windows 49a2d59 fixed) and windowsFixed.updatedJob6; COND-M08 also statusBeforeJob6 and dispositionBeforeJob6 (the values before job 6), statusNoteBeforeJob6 (the superseded text), questionStatus, decision.status, decisionTests, decisionTestGap and iosNotesJob6; COND-STYLE-02 codeChangeDetailJob5.testsRemovedJob6 (and decisions2026_11_19.codeChanges[0].testsRemovedJob6); on the small records COND-REF-01, COND-METRIC-01 and COND-FOLDER-01 only rebaselineJob6; decisionUpdate2.status marks the job 5 records that job 6 partly superseded (COND-ELEV-01, COND-STYLE-02, IMP-20). A removed test name that is still cited carries the suffix '(removed 2026-11-21 (job 6): superseded by CondM08_UnknownStyle.*, see COND-M08)'. Header: windowsBaseline (headNow 49a2d59, committedAsJob6, previousHeadNowJob6), iosBaseline (headBeforeJob6), counts (beforeJob6 and possibleWindowsDefectsJob6 added, the status tables recomputed), decisions2026_11_19.job6Outcome, rebaselineJob6, finalOutcome.verification.job6 and testsAddedByJob6, needsMyDecision (noteJob5 holds the counting rule of job 5; the new owner notes k to o are FYI-20 to FYI-24) and finalOutcome (previousFinalOutcome2026_11_20) were rewritten or extended. The windows.* block of COND-M08, COND-ELEV-01, DLG-FINITE-01, COND-STYLE-02, IMP-20, COND-REF-01 and COND-METRIC-01 is brought to 49a2d59 where Windows changed it (the earlier text is in rebaselineJob6.previous); the Windows file:line values of every other item are the b9902e6 or an earlier numbering (rebaselineJob6.citationsOfEarlierNumbering). Job 7 (2026-11-21, documents only) added: header.decisionsJob7 ({date, instruction, documentsOnly, decisions, deviceChecks, merge, statusCounts, ownerNotes, ci}), decisionUpdate4 ({date, job, outcome, text, codeChange, supersedes}) on COND-M08, COND-ELEV-01 and DLG-FINITE-01, a marker in possibleWindowsDefectsJob6 of those records, the status closed (closedOn, closedBy, textStatus) on needsMyDecision.open FYI-20, noteJob6 (the counting rule of job 6; note holds the rule of job 7) and finalOutcome.readingJob6 (finalOutcome.reading holds the job 7 figures); no status, count of items or test count changed. Update 2026-11-21 (job 8; schemaVersion stays 3: only optional fields were added, nothing was removed or renamed): on the four items that the owner's device checks verified (COND-ELEV-01, COND-STYLE-02, DLG-FINITE-01, COND-M08) status is fixed now, statusBeforeDeviceCheck keeps fixed-ui-unverified and deviceVerified ({date, checks, result, device, build}) records the checks; LP-24, LP-22, EXP-12 and EXP-16 also carry deviceVerified (their status is unchanged); COND-PLACE-01 carries deviceVerifiedPartial (DEV-07, the Image-layer half only; its status stays fixed-ui-unverified); the header blocks deviceChecksJob8, counts.beforeJob8 and finalOutcome.previousFinalOutcome2026_11_21 (the job 7 figures; finalOutcome.reading and statusCounts hold the job 8 figures), decisionsJob7.deviceChecks.updatedJob8, decisionsJob7.merge.updatedJob8 and notes[19] were added, and job-8 brackets were appended to notes[2], [3], [8], [10], [14], [17] and [18], iosBaseline.note, needsMyDecision (FYI-18 and FYI-21, each also in open), finalOutcome.reading, finalOutcome.verification.ci.notChecked and finalOutcome.notVerified, and to the statusNote of the nine records that carry deviceVerified or deviceVerifiedPartial (also decisionUpdate4.text on COND-ELEV-01, DLG-FINITE-01 and COND-M08). Reworded in place (not brackets): decisions2026_11_19.codeChanges[2].status (DLG-FINITE-01: DEV-05 and DEV-11 passed), needsMyDecision FYI-22 (also in open) and, on COND-M08, decisionTestGap and iosNotesJob6[0] (DEV-09 passed on the owner's iPhone; the iPad behaviour was not checked). Status counts: 176 fixed, 23 fixed-ui-unverified, 16 wont-fix, 4 no-longer-divergent, 1 cannot-reproduce = 220. Updated 2026-11-24 (job 8, M1): the file has a third top-level key, m1Items (eight M1 records, ranks 221-228, outside items and header.counts), described in header.m1Job8; every other part of the structure is unchanged. [Updated 2026-11-27 (job 9, Windows d26893c): top-level key parity2 added ({header, items, conflicts, windowsDefectsStillOpen, ownerQuestions}: the inventory of the Windows range 49a2d59..d26893c with 116 unique items, see PARITY_MAP.md \"Parity pass 2\"); no item, no status and no count of header.counts changed; the owner decision of job 7 on COND-ELEV-01 (stray quote ported as is) is withdrawn (items.COND-ELEV-01.decisionUpdate5); m1Items deviations CF-5, CF-7, CF-8, NC-1, NC-10, SS-2, SS-5, LY-UI-4 and RP-UI-2 got update2026_11_27]",
   "windowsBaseline": {
    "repoRole": "source of truth, strictly read-only",
@@ -8770,7 +8770,7 @@
    "statusBefore": "decided",
    "statusCluster": "core: import2 | objc: objc-U5-import-browser",
    "statusWhere": "Core/Import/OstXmlParser.cpp, Core/Import/OstXmlParser.hpp, Core/Import/XmlNormalizer.hpp, Core/Import/XmlNormalizer.cpp, Core/Import/XmlCharData.hpp, Services/ImportService.mm",
-   "statusNote": "No pugixml load_buffer / save in ImportService any more: the OST is parsed once from its ORIGINAL bytes with parse_ost_xml (strict, windows-1252 transcode); importOSTFile shows 'Invalid OST file format: <expat reason>'; the image rewrite is applied to the parsed BidPages rows (the strict normalize_xml + pugixml tree is used read-only to find the BidPage references like ET.it... [Updated 2026-11-28 (job 11): a rejected file now shows 'Import Error' / 'The OST file is damaged or uses an unsupported format, so it cannot be imported.'; the expat reason is only logged (EXP-21 owner decision 1).]",
+   "statusNote": "No pugixml load_buffer / save in ImportService any more: the OST is parsed once from its ORIGINAL bytes with parse_ost_xml (strict, windows-1252 transcode); importOSTFile shows 'Invalid OST file format: <expat reason>'; the image rewrite is applied to the parsed BidPages rows (the strict normalize_xml + pugixml tree is used read-only to find the BidPage references like ET.it... [Updated 2026-11-28 (job 11): a rejected file now shows 'Import Error' / 'The OST file is damaged or uses an unsupported format, so it cannot be imported.'; the expat reason is only logged (EXP-21 owner decision 1).] [Updated 2026-12-21 (parity pass 4, Windows 6122c2ec, NOT committed, no CI run): every document type declaration is refused with the Windows reason 'XML with a DOCTYPE is refused: <name>' (Windows 6ee4760c, xml_documents.py), for the .ost and for the .ost inside an .osp; before, a DOCTYPE without declarations was accepted like Windows d1c430a. 147 lines of Fixtures/import_xml_oracle.txt were computed again with the Windows parser. Device row P5-03.]",
    "sourceArea": "import-ost-osp",
    "files": [
     "Core/Import/OstXmlParser.cpp",
@@ -12109,7 +12109,7 @@
    "statusBefore": "open",
    "statusCluster": "objc: objc-U1-services",
    "statusWhere": "Services/ExportService.mm, Services/ExportService.h, Controllers/ViewController/Components/ViewController+Export.mm",
-   "statusNote": "Three distinct results like Windows instead of one 'Nothing to Export' alert: ExportService.exportOBJ/DXF/ThreeJS now return nil with an ExportOutcome (NoTakeoffs / NothingToExport / WriteFailed / Failed for a Core exception, which no longer can leave the app). ViewController+Export.mm shows: no page selected or no visible takeoff -> warning 'No Data' / 'No takeoffs found fo... Wording: Windows shows the critical \"Export Error: Error creating <fmt> export: Export function returned False\" for nothing-survives and a failed write; iOS shows \"Nothing to Export\" (EXP-22 decision text) and \"Export Error ... The file could not be written.\" DECIDED 2026-11-19 (keep iOS wording, no code change): \"Nothing to Export\", \"Export Error ... The file could not be written.\" and \"No Data\" stay. Judged deliberate and test-pinned on the Windows side, not a defect. [Updated 2026-11-28 (job 11): the sentence 'DECIDED 2026-11-19 (keep iOS wording, no code change)' is SUPERSEDED by the owner decision of 2026-11-28: the Windows wording is adopted (import, load, export, folder-delete and page-delete alerts); 'Nothing to Export' and 'Error creating <fmt> export:' are gone, the technical reason goes to the log only; the three outcomes stay distinct (No Data, Export Error / No file was written, Export Error / The file could not be written). Status stays fixed-ui-unverified (device rows P4-01 to P4-08). See decisionUpdateJob11 and PORTING_BLOCKERS.md section 'Closed by the owner decisions of job 11 (2026-11-28)'.]",
+   "statusNote": "Three distinct results like Windows instead of one 'Nothing to Export' alert: ExportService.exportOBJ/DXF/ThreeJS now return nil with an ExportOutcome (NoTakeoffs / NothingToExport / WriteFailed / Failed for a Core exception, which no longer can leave the app). ViewController+Export.mm shows: no page selected or no visible takeoff -> warning 'No Data' / 'No takeoffs found fo... Wording: Windows shows the critical \"Export Error: Error creating <fmt> export: Export function returned False\" for nothing-survives and a failed write; iOS shows \"Nothing to Export\" (EXP-22 decision text) and \"Export Error ... The file could not be written.\" DECIDED 2026-11-19 (keep iOS wording, no code change): \"Nothing to Export\", \"Export Error ... The file could not be written.\" and \"No Data\" stay. Judged deliberate and test-pinned on the Windows side, not a defect. [Updated 2026-11-28 (job 11): the sentence 'DECIDED 2026-11-19 (keep iOS wording, no code change)' is SUPERSEDED by the owner decision of 2026-11-28: the Windows wording is adopted (import, load, export, folder-delete and page-delete alerts); 'Nothing to Export' and 'Error creating <fmt> export:' are gone, the technical reason goes to the log only; the three outcomes stay distinct (No Data, Export Error / No file was written, Export Error / The file could not be written). Status stays fixed-ui-unverified (device rows P4-01 to P4-08). See decisionUpdateJob11 and PORTING_BLOCKERS.md section 'Closed by the owner decisions of job 11 (2026-11-28)'.] [Updated 2026-12-21 (parity pass 4, Windows 6122c2ec, NOT committed, no CI run): the import alerts name the cause like the Windows ImportResult of b9cf8c8c: 'The OST file contains no bid, so it cannot be imported.', 'Some takeoffs in the OST file are invalid, so it cannot be imported.', 'The imported project contains invalid references.', the OST or OSP damaged sentence for a file that cannot be parsed or a package that breaks a rule, and the unexpected sentence when the system failed (store, schema, temporary folder, a read or copy). The open-in line is '<file>: ' plus the same sentence; the format-less damaged sentence is gone. Host tests Pass4_ImportClassify and Pass4_ImportText; device rows P5-01, P5-02, P5-04, P5-05, P5-06.]",
    "sourceArea": "export-formats",
    "files": [
     "Controllers/ViewController/Components/ViewController+Export.mm",
@@ -24454,6 +24454,1328 @@
    "The layer refresh titles and the generic layer failure texts need a database fault: host-test only, no device row.",
    "Docs agent checks (job 11): the test names cited here exist in Config/Tests (Und09_NegativeGroup 9, Exp21_* and the other FailureText tests 24, LayerSheet.*, PageDialogText.DeleteReloadFailed_...); eleven Windows citations were spot-checked at d1c430a (shared/texts.py:274-285, presentation/texts.py:945-952 and :1004-1013, shared/texts.py:316-318 and :1238-1240 and :863-866, layers_dialog.py:489/:784 via LAYERS_DIALOG_TITLE_RENAME_LAYER / _MOVE_LAYER, view_context_menu.py:192-194, input_handler.py:3247-3251, plan_view_action_handler.py:2134, takeoff.py:136, messagebox.py:130, import_handler.py:218-222 and :243-246, main_window.py:1198): all matched.",
    "Correction to the pass-2 rows A5-15 and A6-08: for OBJ, DXF and HTML Windows uses the FORMAT-LESS unexpected-export sentence (export_service.py:182-189); the 'of the <fmt> file' variant is only the handler fallback for OST, OSP, PDF and CSV."
+  ]
+ },
+ "parity4": {
+  "header": {
+   "title": "Parity pass 4: Windows d1c430a..6122c2ec (2026-12-21)",
+   "date": "2026-12-21",
+   "job": "job 12 (parity pass 4)",
+   "windowsHead": "6122c2ec",
+   "windowsRange": "d1c430a..6122c2ec",
+   "windowsCommits": [
+    "e51ff36d",
+    "1be4625e",
+    "1af61ee2",
+    "bc7c8755",
+    "ed217ce3",
+    "500e69f3",
+    "94ad3bc6",
+    "b9cf8c8c",
+    "9dce8643",
+    "47c0df73",
+    "f20b82b8",
+    "831c1d6b",
+    "b11e48a1",
+    "5dfd880c",
+    "45c61018",
+    "bf1d4786",
+    "f6ee3e8e",
+    "38cf1dbb",
+    "5afde58a",
+    "bb4be911",
+    "8d628058",
+    "4fc0681f",
+    "6ee4760c",
+    "1adb24bb",
+    "ee57d4ff",
+    "9f38c325",
+    "109bf4ba",
+    "5118b737",
+    "8878ada3",
+    "66e8acac",
+    "c441f889",
+    "b6d183c3",
+    "6af19b6c",
+    "f442c9a0",
+    "273eed7a",
+    "35045138",
+    "30ff1feb",
+    "a2c32217",
+    "a75482bb",
+    "1c002a69",
+    "4d549c71",
+    "fe9e16ec",
+    "6d3dd471",
+    "b9b38fd8",
+    "babb81cc",
+    "12d3e4c8",
+    "6122c2ec"
+   ],
+   "windowsNote": "Windows OSTVisualizerLicense, read-only git, HEAD 6122c2ec when the pass started (clean; during the pass somebody else changed 11 files and added 3 in its working tree, all build scripts and their documents, which this job did not touch). They were committed on Windows during the pass as d9c61645 (2026-12-21 16:16, \"Add Windows version information to the Nuitka builds\": 14 files, build scripts, their tests and documents), which is WINDOWS-ONLY (packaging of the Windows executables) and changes nothing this pass looked at; the parity point of this pass is 6122c2ec and the next pass can start from d9c61645. 47 commits on top of d1c430a, 1525 files.",
+   "iosStart": "02301ed on branch ios-parity-sync-2 (clean; its tree is identical to main c95f721, the merge of pull request #2)",
+   "iosHeads": {
+    "branch": "ios-parity-sync-2 (working tree only)",
+    "codeTip": "NOT COMMITTED: the owner asked for no commit and no push; the changes of this pass are the working tree on top of 02301ed",
+    "main": "c95f721 (untouched)",
+    "pullRequest": "none"
+   },
+   "iosCommits": [],
+   "ci": {
+    "run": "none",
+    "result": "NOT RUN: nothing was pushed, so GitHub Build IPA has not seen this pass",
+    "note": "The host tests ran on MSVC only. The Objective-C++ change (Services/ImportService.mm, Services/ImportService.h) was NOT compiled by anything: the stub syntax check of the earlier jobs needs the zig toolchain, which is not on this computer, and the job was told not to install tools."
+   },
+   "tests": {
+    "msvcBefore": 3009,
+    "msvcAfter": 3017,
+    "msvcDelta": 8,
+    "manifoldBefore": 3021,
+    "manifoldAfter": 3029,
+    "manifoldNote": "DERIVED (the 12 Manifold-only tests are unchanged), not re-run",
+    "perAreaBeforeAfter": {
+     "Browser": "91->96 (+5: `test_failure_text.cpp` lost 4 tests that pinned the one-sentence rule of Windows d1c430a and gained 9 Pass4_* tests)",
+     "Import": "308->311 (+3: 2 DOCTYPE tests in `test_xml_strict.cpp`, 1 OSP flow test in `test_osp_package.cpp`)"
+    },
+    "unchangedAreas": "Conditions 576, Export 110, Formatting 151, Geometry 266, Harness 10, Meshing 107, Parsers 149, Persistence 957, Quantities 134, Settings 150",
+    "areasPassing": "12/12 on MSVC (Debug)",
+    "redFirst": "Before the implementation the new tests failed on their assertions: Browser 8 of 96 failed, Import 5 of 311 failed (130 oracle lines).",
+    "checkObjc": "NOT RUN (no zig toolchain on this computer, no installs allowed)",
+    "clangFma": "NOT RUN (same reason)",
+    "removedTests": [
+     "Exp21_ImportClassify.EveryOtherDiagnosticIsDamagedAndNeverUnexpected",
+     "Exp21_ImportText.ThePickerShowsTheDamagedSentenceForEveryFailureOfTheFile",
+     "Exp21_ImportText.OpenInPrefixesTheFileNameAndUsesTheArgsSentences",
+     "Exp21_ImportText.OpenInGivesTheDamagedSentenceForTheCasesWithoutAnArgsSentence"
+    ]
+   },
+   "counts": {
+    "unique_items": 47,
+    "by_class": {
+     "WINDOWS-ONLY": 39,
+     "PORT": 3,
+     "UNCERTAIN": 5
+    },
+    "by_result": {
+     "windows-only": 39,
+     "ported": 2,
+     "already same": 1,
+     "not ported (open)": 5
+    },
+    "ported_items": 2,
+    "device_checks_new": 6,
+    "device_checks_replaced": "P4-02 by P5-01, P4-04 by P5-02",
+    "owner_questions": 4,
+    "status_changes_in_register": 0
+   },
+   "countsNote": "One row per Windows commit (P4-001..P4-047, oldest first). A commit with several parts is classed by the part that matters for iOS and its note lists the parts. The ids P4-0NN of this block are ledger rows of parity pass 4; the device rows of this pass are P5-01..P5-06, because P4-01..P4-08 are the device rows of job 11.",
+   "review": "none: no independent review was run in this pass",
+   "deviceChecks": "P5-01 .ost without a bid (picker): the no-bid sentence; P5-02 a bad .ost opened in the app: the OST damaged sentence after the file name; P5-03 an .ost with a DOCTYPE: the damaged sentence, and the same file without the line gives the no-bid sentence; P5-04 a bad .osp opened in the app; P5-05 the no-bid file opened in the app; P5-06 (optional, needs data) an .ost with a duplicated takeoff. P4-02 and P4-04 are replaced by P5-01 and P5-02.",
+   "statusChanges": [],
+   "m3Input": "f6ee3e8e: Windows exports a page overlay into the PDF as vector content instead of a picture (NEW_FEATURES_PLAN.md 5.12).",
+   "m4Input": "38cf1dbb, 5afde58a: Align Overlay Image (1 to 3 point pairs) and Reset Overlay Image write OverlayRect, OverlayOffsetX/Y, OverlayRotation (radians), OverlayResized (-1/0) and DeskewRotationOverlay; the statement of 5.15 that Windows never writes OverlayResized true and has no rotate UI is no longer true (NEW_FEATURES_PLAN.md 5.15).",
+   "windowsCommitAfterRange": {
+    "commit": "d9c61645",
+    "date": "2026-12-21",
+    "subject": "Add Windows version information to the Nuitka builds",
+    "class": "WINDOWS-ONLY",
+    "reason": "packaging of the Windows executables (build scripts, their tests and documents); no file of ost_visualizer/",
+    "note": "not one of the 47 rows; the next pass can start from d9c61645"
+   }
+  },
+  "items": [
+   {
+    "id": "P4-001",
+    "area": "commit map",
+    "windowsCommits": [
+     "e51ff36d"
+    ],
+    "windowsRefs": [
+     "git show e51ff36d (2026-11-28)"
+    ],
+    "change": "Render update dialog release notes as markdown",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The update dialog of the Windows updater; iOS has no updater."
+   },
+   {
+    "id": "P4-002",
+    "area": "commit map",
+    "windowsCommits": [
+     "1be4625e"
+    ],
+    "windowsRefs": [
+     "git show 1be4625e (2026-11-28)"
+    ],
+    "change": "Add View > Theme (System, Dark, Light)",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Desktop theme menu and Qt palette; the iOS app has no theme setting (not in the iOS scope)."
+   },
+   {
+    "id": "P4-003",
+    "area": "commit map",
+    "windowsCommits": [
+     "1af61ee2"
+    ],
+    "windowsRefs": [
+     "git show 1af61ee2 (2026-11-28)"
+    ],
+    "change": "Fix takeoff drift when switching to a page after the PDF loads",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Two Qt faults: scroll bars that appear after the zoom, and the placeholder of a PDF that is still loading at 90 / 270 degrees. iOS draws the CGPDF page directly and has no scroll bars and no placeholder page; no page transform rule changed."
+   },
+   {
+    "id": "P4-004",
+    "area": "commit map",
+    "windowsCommits": [
+     "bc7c8755"
+    ],
+    "windowsRefs": [
+     "git show bc7c8755 (2026-11-28)"
+    ],
+    "change": "Trim unused plugins and modules from the packaged app",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Packaging of the Windows build."
+   },
+   {
+    "id": "P4-005",
+    "area": "commit map",
+    "windowsCommits": [
+     "ed217ce3"
+    ],
+    "windowsRefs": [
+     "git show ed217ce3 (2026-11-28)"
+    ],
+    "change": "Keep the page selection when the theme changes",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Follows the theme menu (1be4625e)."
+   },
+   {
+    "id": "P4-006",
+    "area": "commit map",
+    "windowsCommits": [
+     "500e69f3"
+    ],
+    "windowsRefs": [
+     "git show 500e69f3 (2026-11-28)"
+    ],
+    "change": "Add Help > Keyboard Shortcuts dialog; route Delete by focused view; Ctrl+D in detached windows",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Keyboard shortcuts, focus routing between Qt views and detached windows (section 10). Duplicate itself is an M2 feature (5.7); its rules did not change."
+   },
+   {
+    "id": "P4-007",
+    "area": "commit map",
+    "windowsCommits": [
+     "94ad3bc6"
+    ],
+    "windowsRefs": [
+     "git show 94ad3bc6 (2026-11-30)"
+    ],
+    "change": "1.3.4 2026-11-30",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Version and release notes."
+   },
+   {
+    "id": "P4-008",
+    "area": "commit map",
+    "windowsCommits": [
+     "b9cf8c8c"
+    ],
+    "windowsRefs": [
+     "git show b9cf8c8c (2026-12-01)"
+    ],
+    "change": "Add bulk delete, fix Adjust Images and database creation leak, stabilize Access tests",
+    "class": "PORT",
+    "iosRefs": [
+     "Core/Domain/FailureText.hpp",
+     "Core/Domain/FailureText.cpp",
+     "Core/Import/ImportDiagnostics.hpp",
+     "Core/Import/OspPackage.cpp",
+     "Core/Import/RawBidIntegrity.cpp",
+     "Services/ImportService.mm",
+     "Services/ImportService.h"
+    ],
+    "result": "ported",
+    "tests": [
+     "Pass4_ImportClassify (3), Pass4_ImportText (6) and the changed Exp21_ImportDiagnostics / Exp21_ImportText pins in `Config/Tests/Browser/test_failure_text.cpp`",
+     "OspFlow.ATemporaryFolderThatCannotBeCreatedFailsTheImportWithTheSharedDiagnostic (now Unexpected) in `Config/Tests/Import/test_osp_package.cpp`"
+    ],
+    "commits": [],
+    "needsDeviceCheck": true,
+    "deviceChecks": "P5-01, P5-02, P5-04, P5-05, P5-06",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "PORTED: the local import returns an ImportResult and the alert names the cause (no bid, invalid takeoffs, invalid references, damaged OST, damaged OSP, unexpected). ALREADY THE SAME on iOS, no change: `update_layer_show` / `swap_layer_sequence` refuse a locked template row of another bid, `delete_layers` is one all-or-nothing transaction (iOS did both; WD-045 is fixed on Windows), the DXF write-failure sentence. WINDOWS-ONLY: multi-select delete in the Bid Areas dialog and the Layers lists (owner question Q4-4 for the layers), Adjust Images, the cover sheet colour, the DAO / ODBC database creation, the SQL error texts."
+   },
+   {
+    "id": "P4-009",
+    "area": "commit map",
+    "windowsCommits": [
+     "9dce8643"
+    ],
+    "windowsRefs": [
+     "git show 9dce8643 (2026-12-01)"
+    ],
+    "change": "Fix SQL client stuck on \"SYNCING\" after a failed projection; fix app import cycle",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-010",
+    "area": "commit map",
+    "windowsCommits": [
+     "47c0df73"
+    ],
+    "windowsRefs": [
+     "git show 47c0df73 (2026-12-01)"
+    ],
+    "change": "Pages combo: open with only the selected page's folders expanded",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The page combo with the page-folder tree; iOS has the page bars and no page-folder tree."
+   },
+   {
+    "id": "P4-011",
+    "area": "commit map",
+    "windowsCommits": [
+     "f20b82b8"
+    ],
+    "windowsRefs": [
+     "git show f20b82b8 (2026-12-02)"
+    ],
+    "change": "Area combo click fix and PDF page naming option",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The area combo belongs to bid areas (section 10). The naming option applies to pages ADDED from a PDF (Cover Sheet import, multi-page PDF), which iOS cannot do; stored page names of imported bids are not touched."
+   },
+   {
+    "id": "P4-012",
+    "area": "commit map",
+    "windowsCommits": [
+     "831c1d6b"
+    ],
+    "windowsRefs": [
+     "git show 831c1d6b (2026-12-02)"
+    ],
+    "change": "Projects panel: add filter bar; throttle QPainter log burst",
+    "class": "UNCERTAIN",
+    "iosRefs": [],
+    "result": "not ported (open)",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "A NEW browser feature (filter by Project Name, Job No., Estimator, Job Status). The iOS Projects screen has no filter and shows none of these columns, so there is nothing to align; building it is a new feature (owner question Q4-2). The QPainter log throttle is Windows-only."
+   },
+   {
+    "id": "P4-013",
+    "area": "commit map",
+    "windowsCommits": [
+     "b11e48a1"
+    ],
+    "windowsRefs": [
+     "git show b11e48a1 (2026-12-02)"
+    ],
+    "change": "1.4 2026-12-02",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Version and release notes."
+   },
+   {
+    "id": "P4-014",
+    "area": "commit map",
+    "windowsCommits": [
+     "5dfd880c"
+    ],
+    "windowsRefs": [
+     "git show 5dfd880c (2026-12-12)"
+    ],
+    "change": "Text audit, checkbox row, docs cleanup and maintenance error text",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Checked with a scan of every iOS string literal against the Windows texts at `d1c430a` and `6122c2ec`: no sentence that iOS shows changed in this commit (About dialog, \"(unassigned)\", \"Page 1\", option rows and the Access maintenance text have no iOS twin). The one iOS sentence that left Windows in the range belongs to b9cf8c8c."
+   },
+   {
+    "id": "P4-015",
+    "area": "commit map",
+    "windowsCommits": [
+     "45c61018"
+    ],
+    "windowsRefs": [
+     "git show 45c61018 (2026-12-12)"
+    ],
+    "change": "DatabaseMaintenanceError derives from Exception",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The error class of the Access compact / repair command; iOS uses SQLite and has no maintenance command."
+   },
+   {
+    "id": "P4-016",
+    "area": "commit map",
+    "windowsCommits": [
+     "bf1d4786"
+    ],
+    "windowsRefs": [
+     "git show bf1d4786 (2026-12-12)"
+    ],
+    "change": "Exclude vendored C/C++ libraries from GitHub language stats",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Repository metadata."
+   },
+   {
+    "id": "P4-017",
+    "area": "commit map",
+    "windowsCommits": [
+     "f6ee3e8e"
+    ],
+    "windowsRefs": [
+     "git show f6ee3e8e (2026-12-12)"
+    ],
+    "change": "Export page overlays as vector PDF instead of a picture",
+    "class": "UNCERTAIN",
+    "iosRefs": [],
+    "result": "not ported (open)",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "M3 input",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The PDF export of a page with its overlay stays vector (red drawing, blue overlay, two PDF layers) instead of one picture. iOS has no PDF export (M3, 5.12) and does not draw overlays (M4, 5.15). Recorded as an input for M3 (owner question Q4-3)."
+   },
+   {
+    "id": "P4-018",
+    "area": "commit map",
+    "windowsCommits": [
+     "38cf1dbb"
+    ],
+    "windowsRefs": [
+     "git show 38cf1dbb (2026-12-13)"
+    ],
+    "change": "Add 3-point Align Overlay Image tool; fix align-mode slowness and Reset",
+    "class": "UNCERTAIN",
+    "iosRefs": [],
+    "result": "not ported (open)",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "M4 input",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "iOS has no overlay tool at all (M4 5.15 plans select, remove, show and move only). FILE FORMAT UNCHANGED: Align and Reset write the existing columns `OverlayRect`, `OverlayOffsetX/Y`, `OverlayRotation` (radians), `OverlayResized` (-1 / 0) and `DeskewRotationOverlay`, which iOS imports and keeps as they are. Whether Align and Reset join M4 is the owner's decision (Q4-3)."
+   },
+   {
+    "id": "P4-019",
+    "area": "commit map",
+    "windowsCommits": [
+     "5afde58a"
+    ],
+    "windowsRefs": [
+     "git show 5afde58a (2026-12-13)"
+    ],
+    "change": "Fix UI stall starting alignment on scanned pages and sharp frame shift",
+    "class": "UNCERTAIN",
+    "iosRefs": [],
+    "result": "not ported (open)",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "M4 input",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Fixes of the Windows align tool of 38cf1dbb (magnifier and frame); matters only if Q4-3 adds the tool to M4."
+   },
+   {
+    "id": "P4-020",
+    "area": "commit map",
+    "windowsCommits": [
+     "bb4be911"
+    ],
+    "windowsRefs": [
+     "git show bb4be911 (2026-12-14)"
+    ],
+    "change": "Clean up skipped tests; fix flaky native cursor test and 3D view cursor",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Tests and the mouse cursor of the Windows 3D view."
+   },
+   {
+    "id": "P4-021",
+    "area": "commit map",
+    "windowsCommits": [
+     "8d628058"
+    ],
+    "windowsRefs": [
+     "git show 8d628058 (2026-12-14)"
+    ],
+    "change": "Standardize the codebase under one ruff configuration",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Formatting and lint. Stated as behaviour-identical and accepted as stated: not every changed line was read. Read in full for this pass: the importers, `xml_documents.py`, the overlay modules, `page_operations.py`, `viewer.html`; plus the text scan."
+   },
+   {
+    "id": "P4-022",
+    "area": "commit map",
+    "windowsCommits": [
+     "4fc0681f"
+    ],
+    "windowsRefs": [
+     "git show 4fc0681f (2026-12-14)"
+    ],
+    "change": "Enforce the remaining ruff rules; log progress failures once",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Lint; the logging of a failing Qt progress callback."
+   },
+   {
+    "id": "P4-023",
+    "area": "commit map",
+    "windowsCommits": [
+     "6ee4760c"
+    ],
+    "windowsRefs": [
+     "git show 6ee4760c (2026-12-15)"
+    ],
+    "change": "Enforce every ignored ruff rule except S603",
+    "class": "PORT",
+    "iosRefs": [
+     "Core/Import/XmlNormalizer.cpp",
+     "Core/Import/XmlNormalizer.hpp",
+     "Config/Tests/Fixtures/import_xml_oracle.txt",
+     "Core/Domain/PageScaleLegend.cpp (comment only)"
+    ],
+    "result": "ported",
+    "tests": [
+     "ImportXml.Pass4_EveryDoctypeIsRefusedWithTheWindowsMessage, ImportXml.Pass4_AnOstWithADoctypeIsNotImported, ImportXml.ImpM01_TheStrictFrontEndDecidesLikeElementTreeOnEveryOracleCase (147 oracle lines recomputed) in `Config/Tests/Import/test_xml_strict.cpp`",
+     "OspFlow.Pass4_AnEmbeddedOstWithADoctypeIsADamagedPackageAndStagesNothing in `Config/Tests/Import/test_osp_package.cpp`"
+    ],
+    "commits": [],
+    "needsDeviceCheck": true,
+    "deviceChecks": "P5-03",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "PORTED: rule S314, every XML document with a DOCTYPE is refused (`infrastructure/mdb/xml_documents.py`): the .ost, the .ost inside an .osp, and the legend text of Set Scale (the iOS legend scanner refused a DOCTYPE already). WINDOWS-ONLY: the cscript path, the mutation type check, the https-only licence transport."
+   },
+   {
+    "id": "P4-024",
+    "area": "commit map",
+    "windowsCommits": [
+     "1adb24bb"
+    ],
+    "windowsRefs": [
+     "git show 1adb24bb (2026-12-15)"
+    ],
+    "change": "Enable EM, FLY, ICN, LOG and SLOT; write 3D exports as UTF-8",
+    "class": "PORT",
+    "iosRefs": [
+     "Core/Export/obj_writer.cpp"
+    ],
+    "result": "already same",
+    "tests": [
+     "ExportText.Exp12_PrintableAndNonAsciiTextIsUnchangedByTheControlCharacterRule (existing)"
+    ],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "ALREADY THE SAME, no change: the iOS OBJ and MTL writers put the UTF-8 bytes of the names in the file (`Core/Export/obj_writer.cpp`; `ExportText.Exp12_PrintableAndNonAsciiTextIsUnchangedByTheControlCharacterRule`). FBX is not on iOS (section 10)."
+   },
+   {
+    "id": "P4-025",
+    "area": "commit map",
+    "windowsCommits": [
+     "ee57d4ff"
+    ],
+    "windowsRefs": [
+     "git show ee57d4ff (2026-12-15)"
+    ],
+    "change": "Remove the rotate handle when another view changes the selection",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The Ctrl+R rotate mode and its handle; iOS has no rotate tool."
+   },
+   {
+    "id": "P4-026",
+    "area": "commit map",
+    "windowsCommits": [
+     "9f38c325"
+    ],
+    "windowsRefs": [
+     "git show 9f38c325 (2026-12-15)"
+    ],
+    "change": "Second-pass test audit wave 12: verify 12 modules, re-verify ruff drift",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Windows tests and ledgers."
+   },
+   {
+    "id": "P4-027",
+    "area": "commit map",
+    "windowsCommits": [
+     "109bf4ba"
+    ],
+    "windowsRefs": [
+     "git show 109bf4ba (2026-12-15)"
+    ],
+    "change": "Second-pass test audit wave 13: re-verify the 50 stale modules",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Windows tests and ledgers."
+   },
+   {
+    "id": "P4-028",
+    "area": "commit map",
+    "windowsCommits": [
+     "5118b737"
+    ],
+    "windowsRefs": [
+     "git show 5118b737 (2026-12-16)"
+    ],
+    "change": "Add 14 color themes from qt-themes; make every widget follow the theme",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Qt colour themes; not in the iOS scope."
+   },
+   {
+    "id": "P4-029",
+    "area": "commit map",
+    "windowsCommits": [
+     "8878ada3"
+    ],
+    "windowsRefs": [
+     "git show 8878ada3 (2026-12-16)"
+    ],
+    "change": "Keep SQL selections locked, name the lock holder, fix Delete Bid on SQL",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-030",
+    "area": "commit map",
+    "windowsCommits": [
+     "66e8acac"
+    ],
+    "windowsRefs": [
+     "git show 66e8acac (2026-12-16)"
+    ],
+    "change": "Plain lock refusals with the holder; ruff guard fallback; test isolation",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-031",
+    "area": "commit map",
+    "windowsCommits": [
+     "c441f889"
+    ],
+    "windowsRefs": [
+     "git show c441f889 (2026-12-16)"
+    ],
+    "change": "Delete Bid consistency, no reload on lock refusals, hover lock cue",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-032",
+    "area": "commit map",
+    "windowsCommits": [
+     "b6d183c3"
+    ],
+    "windowsRefs": [
+     "git show b6d183c3 (2026-12-17)"
+    ],
+    "change": "Detached-window lock tooltip; snapshot-at-start stray-folder routine",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users. Detached windows are out of scope too."
+   },
+   {
+    "id": "P4-033",
+    "area": "commit map",
+    "windowsCommits": [
+     "6af19b6c"
+    ],
+    "windowsRefs": [
+     "git show 6af19b6c (2026-12-17)"
+    ],
+    "change": "Fix the SQL recovery loop that ended in Reload required",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-034",
+    "area": "commit map",
+    "windowsCommits": [
+     "f442c9a0"
+    ],
+    "windowsRefs": [
+     "git show f442c9a0 (2026-12-17)"
+    ],
+    "change": "Own move no longer reloads; deferred projection and lock reclaim",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-035",
+    "area": "commit map",
+    "windowsCommits": [
+     "273eed7a"
+    ],
+    "windowsRefs": [
+     "git show 273eed7a (2026-12-17)"
+    ],
+    "change": "Fix preview flicker on quick consecutive moves; ledger test moves",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-036",
+    "area": "commit map",
+    "windowsCommits": [
+     "35045138"
+    ],
+    "windowsRefs": [
+     "git show 35045138 (2026-12-17)"
+    ],
+    "change": "Fix detached-window preview flicker on quick annotation moves",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users. Detached windows and annotations (M4) are not on iOS."
+   },
+   {
+    "id": "P4-037",
+    "area": "commit map",
+    "windowsCommits": [
+     "30ff1feb"
+    ],
+    "windowsRefs": [
+     "git show 30ff1feb (2026-12-17)"
+    ],
+    "change": "Keep the interrupt when an eviction close fails; record owner decisions",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The Access connection cache of the Windows app."
+   },
+   {
+    "id": "P4-038",
+    "area": "commit map",
+    "windowsCommits": [
+     "a2c32217"
+    ],
+    "windowsRefs": [
+     "git show a2c32217 (2026-12-17)"
+    ],
+    "change": "Keep hidden edges and faces hidden under slabs when zoomed out",
+    "class": "UNCERTAIN",
+    "iosRefs": [],
+    "result": "not ported (open)",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "Windows viewer and native renderer: no polygon offset on the fills, a depth pull for the edges, a near plane fitted per frame. iOS draws no edges (3D view or HTML export). The native iOS near plane already follows the camera distance (`render_clip_planes`, `Core/Domain/SceneRendering.hpp`). The iOS HTML export is its own small viewer with fixed planes 0.1 / 100000 (`Core/Export/threejs_writer.cpp`); fitting them like Windows is possible but is a change of that viewer (owner question Q4-1)."
+   },
+   {
+    "id": "P4-039",
+    "area": "commit map",
+    "windowsCommits": [
+     "a75482bb"
+    ],
+    "windowsRefs": [
+     "git show a75482bb (2026-12-18)"
+    ],
+    "change": "Sharpen the plan in 3D with a tiled image pyramid in both viewers",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The page image plane in 3D, which iOS does not have (section 10)."
+   },
+   {
+    "id": "P4-040",
+    "area": "commit map",
+    "windowsCommits": [
+     "1c002a69"
+    ],
+    "windowsRefs": [
+     "git show 1c002a69 (2026-12-18)"
+    ],
+    "change": "Lock before showing the text toolbar; keep placed items locked; no reload dialog on remote placement",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-041",
+    "area": "commit map",
+    "windowsCommits": [
+     "4d549c71"
+    ],
+    "windowsRefs": [
+     "git show 4d549c71 (2026-12-18)"
+    ],
+    "change": "Show routine SQL messages in the status bar instead of dialogs",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-042",
+    "area": "commit map",
+    "windowsCommits": [
+     "fe9e16ec"
+    ],
+    "windowsRefs": [
+     "git show fe9e16ec (2026-12-18)"
+    ],
+    "change": "Let placements in the same bid stop colliding",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-043",
+    "area": "commit map",
+    "windowsCommits": [
+     "6d3dd471"
+    ],
+    "windowsRefs": [
+     "git show 6d3dd471 (2026-12-18)"
+    ],
+    "change": "Bring a newer remote change in before granting an edit lock",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-044",
+    "area": "commit map",
+    "windowsCommits": [
+     "b9b38fd8"
+    ],
+    "windowsRefs": [
+     "git show b9b38fd8 (2026-12-20)"
+    ],
+    "change": "Lock editors first, catch up after a stale write, keep changes through a network drop",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-045",
+    "area": "commit map",
+    "windowsCommits": [
+     "babb81cc"
+    ],
+    "windowsRefs": [
+     "git show babb81cc (2026-12-20)"
+    ],
+    "change": "Ask before closing with changes waiting; report every unsaved write in a drain",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-046",
+    "area": "commit map",
+    "windowsCommits": [
+     "12d3e4c8"
+    ],
+    "windowsRefs": [
+     "git show 12d3e4c8 (2026-12-21)"
+    ],
+    "change": "Close collaboration gaps: dependency checks through persisted waiting changes",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "SQL Server collaboration (out of scope, `NEW_FEATURES_PLAN.md` section 10): iOS has one local SQLite database and no locks between users."
+   },
+   {
+    "id": "P4-047",
+    "area": "commit map",
+    "windowsCommits": [
+     "6122c2ec"
+    ],
+    "windowsRefs": [
+     "git show 6122c2ec (2026-12-21)"
+    ],
+    "change": "Installer: choose all users or current user; remove the Custom Setup tree",
+    "class": "WINDOWS-ONLY",
+    "iosRefs": [],
+    "result": "windows-only",
+    "tests": [],
+    "commits": [],
+    "needsDeviceCheck": false,
+    "deviceChecks": "",
+    "milestone": "",
+    "analystRows": [],
+    "analystClasses": [],
+    "note": "The Windows installer."
+   }
+  ],
+  "textsChanged": [
+   {
+    "n": 1,
+    "iosFile": "Core/Domain/FailureText.cpp (picker)",
+    "old": "The OST file is damaged or uses an unsupported format, so it cannot be imported. (for a file without a bid)",
+    "new": "The OST file contains no bid, so it cannot be imported.",
+    "windowsSource": "shared/texts.py OST_IMPORTER_MESSAGE_THE_OST_FILE_CONTAINS_NO_BID"
+   },
+   {
+    "n": 2,
+    "iosFile": "Core/Domain/FailureText.cpp (picker)",
+    "old": "The <OST|OSP> file is damaged or ... (duplicate takeoff UID, ParentUID cycle, parent on another page)",
+    "new": "Some takeoffs in the OST file are invalid, so it cannot be imported.",
+    "windowsSource": "shared/texts.py OST_IMPORTER_MESSAGE_SOME_TAKEOFFS_IN_THE_OST_FILE_ARE_INVALID"
+   },
+   {
+    "n": 3,
+    "iosFile": "Core/Domain/FailureText.cpp (picker)",
+    "old": "The <OST|OSP> file is damaged or ... (invalid references)",
+    "new": "The imported project contains invalid references.",
+    "windowsSource": "shared/texts.py OST_IMPORTER_MESSAGE_THE_IMPORTED_PROJECT_CONTAINS_INVALID_REFERENCES"
+   },
+   {
+    "n": 4,
+    "iosFile": "Core/Domain/FailureText.cpp, Services/ImportService.mm (picker)",
+    "old": "The <OST|OSP> file is damaged or ... (the store, the schema, the temporary folder, a file of the package that cannot be read or copied, an .ost that cannot be read)",
+    "new": "An unexpected error stopped the import of the <OST|OSP> file. Please check that the file is valid and try again; if the problem continues, contact support.",
+    "windowsSource": "presentation/texts.py IMPORT_HANDLER_MESSAGE_AN_UNEXPECTED_ERROR_STOPPED_THE_IMPORT; ost_importer.py:163-171, osp_importer.py:297-299"
+   },
+   {
+    "n": 5,
+    "iosFile": "Core/Domain/FailureText.cpp (open in)",
+    "old": "<file>: The file is damaged or uses an unsupported format, so it cannot be imported.",
+    "new": "<file>: the sentence of the cause: The OST file is damaged ... / The OSP file is damaged ... / The OST file contains no bid ... / Some takeoffs in the OST file are invalid ... / The imported project contains invalid references.",
+    "windowsSource": "import_project_files_from_args_use_case.py:349-357 (the format-less damaged sentence was removed from shared/texts.py)"
+   },
+   {
+    "n": 6,
+    "iosFile": "Core/Domain/FailureText.cpp (open in)",
+    "old": "<file>: The file is damaged or ... (a failure of the system)",
+    "new": "<file>: An unexpected error stopped the import. Please try again; if the problem continues, contact support.",
+    "windowsSource": "shared/texts.py IMPORT_PROJECT_FILES_FROM_ARGS_USE_CASE_MESSAGE_AN_UNEXPECTED_ERROR_STOPPED"
+   },
+   {
+    "n": 7,
+    "iosFile": "Core/Import/XmlNormalizer.cpp (log only)",
+    "old": "an .ost with a DOCTYPE that declares nothing was imported; one with declarations failed with \"unsupported DOCTYPE declaration (...)\"",
+    "new": "XML with a DOCTYPE is refused: <name> (the alert is the damaged sentence)",
+    "windowsSource": "infrastructure/mdb/xml_documents.py"
+   }
+  ],
+  "ownerQuestions": [
+   {
+    "id": "Q4-1",
+    "question": "HTML export: fit the near and far planes like the Windows viewer?",
+    "text": "Windows `a2c32217` fits the near plane of its HTML viewer per frame so that slabs do not flicker when zoomed far out. The iOS HTML export is its own small viewer with fixed planes (near 0.1, far 100000). On a very large model seen from far away its faces can flicker. Porting the fit is a small change of `Core/Export/threejs_writer.cpp` with host tests; the edges, the buttons and the themes of the Windows viewer are a larger job.",
+    "default": "not ported: the iOS viewer keeps its fixed planes",
+    "where": "`Core/Export/threejs_writer.cpp`; Windows `presentation/visualization/renderers/threejs/viewer.html` (`updateCameraClipping`)",
+    "state": "open"
+   },
+   {
+    "id": "Q4-2",
+    "question": "Projects screen: add the Windows filter bar?",
+    "text": "Windows `831c1d6b` filters the project grid by Project Name, Job No., Estimator and Job Status. The iOS Projects screen lists folders and bids by name only. A name filter (a search field) would be the small version; Estimator and Job Status need data the iOS browser does not load today.",
+    "default": "not built",
+    "where": "`Controllers/DatabaseViewController.mm`; Windows `presentation/components/project_filter.py`",
+    "state": "open"
+   },
+   {
+    "id": "Q4-3",
+    "question": "Overlays: do Align (3 points), Reset and the vector PDF export join the plan?",
+    "text": "Windows `38cf1dbb`, `5afde58a`, `f6ee3e8e`. M4 5.15 plans to draw, select, remove, show and move an overlay; M3 5.12 plans the PDF export. Align and Reset are new tools; the stored columns are the existing ones, so a bid aligned on Windows already imports unchanged, and 5.15 already draws the stored rotation and deskew.",
+    "default": "recorded as inputs in 5.12 and 5.15; the M3 and M4 scope lists are unchanged (no Align, no Reset on iOS)",
+    "where": "`NEW_FEATURES_PLAN.md` 5.12, 5.15; Windows `domain/services/overlay_alignment.py`, `page_operations.py:407-437`",
+    "state": "open"
+   },
+   {
+    "id": "Q4-4",
+    "question": "Layers sheet: delete several layers at once?",
+    "text": "Windows `b9cf8c8c` lets the Layers lists select several layers and delete them with one all-or-nothing check (one warning naming each layer in use, one confirmation with the count). The iOS store already deletes a list all-or-nothing (`delete_layers`); the sheet deletes one layer at a time.",
+    "default": "not built: one layer at a time",
+    "where": "`Controllers/ViewController/Components/ViewController+LayerEditing.mm`, `ProjectStore+Layers.cpp`; Windows `layers_dialog.py`",
+    "state": "open"
+   }
+  ],
+  "windowsNotes": [
+   {
+    "id": "WN4-1",
+    "what": "A missing or unreadable .osp is \"damaged\", a missing or unreadable .ost is \"unexpected\"",
+    "text": "`ost_cab.list_cab` returns no names for a file it cannot open, so `_inspect_package` refuses it as a package (\"archive must contain exactly one top-level .ost file; found 0\", `_DAMAGED_OSP`), while `parse_xml_file` raises OSError for an .ost (`IMPORT_FAILED_UNEXPECTEDLY`). Cosmetic and rare; iOS copies it (`import_read_failure_kind`). A consistent Windows answer would be \"unexpected\" for both.",
+    "where": "`osp_importer.py:324-326`, `cab_compressor.cpp:521-545`, `ost_importer.py:522-527`",
+    "severity": "cosmetic",
+    "copiedByIos": true
+   },
+   {
+    "id": "WN4-2",
+    "what": "`ImportStatus.INVALID_TAKEOFFS` also carries the invalid-references sentence",
+    "text": "`OstInvalidTakeoffsError` is raised with \"The imported project contains invalid references.\" when `_validate_page_references` fails, so the status name and the sentence disagree. No effect for the user (the sentence is shown); iOS keeps two kinds.",
+    "where": "`ost_importer.py:268-271`",
+    "severity": "cosmetic",
+    "copiedByIos": true
+   },
+   {
+    "id": "WN4-3",
+    "what": "The no-bid and invalid-takeoffs sentences say \"OST file\" when the user imported an .osp",
+    "text": "`import_osp` returns the result of `import_ost` for the embedded .ost unchanged. Understandable, since the .osp holds an .ost; iOS copies it.",
+    "where": "`osp_importer.py:286-290`",
+    "severity": "cosmetic",
+    "copiedByIos": true
+   }
+  ],
+  "windowsDefectsFixedOnWindows": [
+   {
+    "id": "WD-045",
+    "item": "P2-045",
+    "fixedBy": "b9cf8c8c",
+    "what": "Batch layer delete stopped at the first refused layer but committed the earlier deletes: `delete_layers` is now one transaction with an all-or-nothing in-use check, as iOS did already."
+   }
+  ],
+  "registerUpdates": [
+   {
+    "id": "EXP-21",
+    "change": "status unchanged (fixed-ui-unverified); statusNote: the import alerts name the cause since parity pass 4"
+   },
+   {
+    "id": "IMP-M01",
+    "change": "status unchanged (fixed); statusNote: every DOCTYPE is refused since parity pass 4"
+   }
+  ],
+  "notes": [
+   "No status of the 220 items changed: 176 fixed / 23 fixed-ui-unverified / 0 blocked-needs-decision / 13 wont-fix / 1 cannot-reproduce / 7 no-longer-divergent.",
+   "Job 11 rule superseded for the import alerts only: 'every local failure shows the damaged sentence' was the Windows d1c430a behaviour; Windows 6122c2ec names the cause and iOS follows. The rule 'one user sentence, the technical reason goes to the log only' is unchanged.",
+   "M2 is NOT started (no clipboard, backout or snap code exists in the repo; SnapKind has only None and Grid). No M2 report exists in the repo or its documents.",
+   "The iOS-only XML limit 'a DOCTYPE with declarations' is gone: Windows refuses every DOCTYPE, so 17 oracle lines moved from L (limit) to E (Windows rejects) and 130 lines from O (accepted) to E; 2 L lines remain (declared encodings ISO-8859-15 and cp1251)."
   ]
  }
 }

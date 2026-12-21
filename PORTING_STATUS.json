@@ -1,7 +1,7 @@
 {
-  "last_updated": "2026-11-28",
+  "last_updated": "2026-12-21",
   "phase": "Phases 0 to 3 done, the open blockers closed by the user decisions of 2026-11-19, job 5 (2026-11-20) aligned iOS with the fixed Windows b9902e6 and job 6 (2026-11-21) with Windows 49a2d59: all 220 parity records have a final status (172 fixed, 27 fixed-ui-unverified, 16 wont-fix, 0 blocked-needs-decision, 1 cannot-reproduce, 4 no-longer-divergent, 0 open; 199 ported; 173 and 26 at the end of job 5, COND-M08 moved to fixed-ui-unverified in job 6); 25 decisions of 2026-11-19 recorded (21 keep iOS, 4 code changes; 8 of the 21 and the 2 deliberate deviations were overtaken in job 5; the decision of 2026-11-16 for COND-M08 was replaced in job 6); Core host-tested (1760 tests, 1769 with Manifold; 1720 and 1729 before job 6, 1598 on 2026-11-19, 1599 since 5dc7b2b, 1632 before job 5), Objective-C wired, syntax-checked against stubs (27 of 27 files, 0 errors, 4 stub warnings) and, for the code up to e151655, compiled and linked against the real iPhoneOS 18.5 SDK on CI (runs of 2026-11-20 and 2026-11-21 UTC, every workflow step passes; the last run, 44953904172, on e151655, the code of job 6, passed on its first run; before it 44856186199 on df456a2, the code of job 5, and 44678523124 on 275cf66); the code of job 6 was uncommitted in the working tree when written and was committed afterwards (8773287, 8ef1251, bb58e0f, fc3a18e, e151655) and pushed, and it has never run on a device; job 7 (2026-11-21, documents only) recorded the owner's five decisions and the owner's device-check table, which came back with all eleven results blank (nothing recorded as passed or failed, no status changed, the merge into main not done); install, device run and device checks still to do Superseded / updated 2026-11-21 (job 8): job 8 step 0 (documents only): the owner ran the IPA of GitHub run 44953904172 (head e151655) on an iPhone and recorded the device checks DEV-01 to DEV-11 all PASS (11 of 11, no per-check notes); COND-ELEV-01, COND-STYLE-02, DLG-FINITE-01 and COND-M08 are verified on device and fixed again, so 176 fixed, 23 fixed-ui-unverified, 16 wont-fix, 0 blocked-needs-decision, 1 cannot-reproduce, 4 no-longer-divergent (220; 199 ported); LP-24, LP-22, EXP-12, EXP-16 and the two device bugs (DEV-01, DEV-02) are device-checked; COND-PLACE-01 is half verified (DEV-07); the 23 fixed-ui-unverified items are carried into the next device pack (DEVICE_CHECKS.md at the repository root, created in job 8 on the branch ios-feature-m1 [Updated 2026-11-24 (job 8, M1): the file exists and holds the 23 ids and the rows M1-01 to M1-20]); the last CI-verified code state stays e151655 Updated 2026-11-24 (job 8, M1): ios-parity-sync was merged into main (merge commit 06d8d69, 2026-11-22; main's run 45039125909 succeeded) and milestone M1 (New Condition, condition folders, layers, Set Scale, rename page, delete page, with their foundations and the page menu) was built on branch ios-feature-m1: Core host-tested (1760 -> 1857 -> 2785 -> 2907 tests, 2916 with Manifold), five whole-milestone reviewers found no blocker, the Objective-C(++) was syntax-checked against stubs (42 of 42 files) and then compiled against the real SDK by GitHub run 45528720676 on the head 2eae9ed (success on the first attempt, no error, no new first-party warning, IPA check passed) and has never run on a device; the 20 device checks M1-01 to M1-20 are in DEVICE_CHECKS.md; the 220 parity statuses did not change. Updated 2026-11-27 (parity pass 2): branch ios-parity-sync-2 (created from ios-feature-m1 8019a8b) re-baselined to Windows d26893c (range 49a2d59..d26893c, 11 commits): 116 unique items, 25 ported, 22 already the same, 33 kept, 15 not ported and open, 21 Windows-only; the 220 parity statuses did not change; host tests 2907 -> 2938 (2916 -> 2947 with Manifold); GitHub run 46066631450 on 368ae99 succeeded on the first attempt and its IPA check passed (the last CI-verified code state); nothing of M1 or of parity pass 2 has run on a device (M1-01 to M1-20, P2-01 to P2-11 and the 23 carried checks are pending); M2 was not started. Updated 2026-11-27 (parity pass 3): branch ios-parity-sync-2 re-baselined to Windows d1c430a (range d26893c..d1c430a, one commit): the single toggle of a shared locked template layer is refused (owner note b closed), the undo and redo failure alerts, the Windows Delete Condition text, the disabled \"Unknown (N)\" quantity entry and the 300 mm width of every new metric condition were ported, the Windows outward winding and the last-page rule were pinned, RPV-29 lighting is kept; host tests 2938 -> 2975 (2947 -> 2987 with Manifold); GitHub run 46093496040 on b36f2f6 (the final run and the last CI-verified code state; result and IPA check in parity_pass_3_2026_11_27.build; run 46092053772 on 9469fa1 was the first run (success; its host-test compile showed two -Wvexing-parse warnings in test_layer_sheet_rules.cpp, fixed in b36f2f6); the final run is 46093496040 on b36f2f6); nothing of M1 or of parity passes 2 and 3 has run on a device (59 device checks pending: M1-01 to M1-20, the 23 carried ones, P2-01 to P2-11 and P3-01 to P3-05); the status counts of the 220 parity items are now 176 fixed, 23 fixed-ui-unverified, 0 blocked, 13 wont-fix, 1 cannot-reproduce, 7 no-longer-divergent (EXP-13, EXP-M02 and GEO-15 moved from wont-fix to no-longer-divergent); M2 not started. Updated 2026-11-28 (job 11): branch ios-parity-sync-2 (from fc3c3b6), Windows still d1c430a. The owner's three decisions were ported: EXP-21 (owner question 1): the Windows wording is adopted (Windows d1c430a shared/texts.py, presentation/texts.py, import_handler.py, export_service.py, messagebox.py:130-170): ONE user sentence per alert, the technical detail only in the log (NSLog; the export paths log the reason too since the review fix 9856e4c: ExportService.mm writes an NSLog line for nothing to export, for a file name that is not valid UTF-8 and for an OBJ, DXF or HTML write failure, with the path and errno); 16 text rows changed (rows 1-15 plus the unexpected-case row 5a, see PARITY_MAP.md); the known-cause sentences cannot be wired (bool writers, text-only store, no errno), the vocabulary FileFailureCause is in Core for M3; layers (owner question 4): the Windows dialog titles and texts: Rename refresh-failed title \"Rename Layer\", Move \"Move Layer\", the generic failures \"Failed to create|rename|move|delete layer.\" lose the DB-locked hint (N-M1-17 removed); layers_dialog.py:489, :784, :677-694, :706-722; Count as Negative on a pasted group (owner question 5): Core negative_toggle_for_press (Core/Domain/NegativeChange.hpp) follows the Windows rule for a group (offered only with no hole or attachment in the group, checked only when all are negative, a press sets all to the opposite of \"all negative\" in ONE undo entry); the single takeoff is unchanged; iOS has no multi-selection or paste before M2 (the app passes an empty group; N-M2-04 resolved). host tests 2975 -> 3009 (3021 with Manifold, derived: the 12 Manifold-only tests are unchanged and were not re-run; no Manifold or clang build in job 11: disk rule). GitHub run 46106919801 on the code tip 7a8b600: success on the first attempt (created 2026-11-28 04:18:30 UTC, finished 04:28:43 UTC, 10 min 13 s; host tests 12 of 12; BUILD SUCCEEDED; the 9 first-party warnings of the baseline, none new); IPA check: IPA 2,169,449 bytes, executable 5,688,192 bytes, checked locally: ALL CHECKS PASSED (bundle id com.fabian.ostvisualizer, MinimumOSVersion 16.0, thin arm64 minos 16.0.0, ldid ad-hoc signature with all 1372 page hashes, entitlements get-task-allowed only, the job-11 strings present). 67 device checks are pending, merged unverified (20 M1 + 23 carried + 11 P2 + 5 P3 + 8 P4); the owner accepts \"Not run\" for all 67 pending device rows (M1-01 to M1-20, the 23 carried rows, P2-01 to P2-11, P3-01 to P3-05 and P4-01 to P4-08) so that the branch can be merged; they are recorded as \"pending, merged unverified\" and never as Pass; the owner sends the results later and fixes go on a NEW branch from main. Open owner questions: 5 of the 13 (Q6 the Set Scale overflow text, Q9 the name length counting, Q11 owner note n, Q12 the title of the \"no layers of its own\" alert, Q13 the stray-quote withdrawal), all with their defaults; Q7 (the merge order) is RESOLVED by the owner's instruction of 2026-11-28 (merge `ios-parity-sync-2` into `main` by a pull request merge commit with the stated waiver of the device results), so 8 of the 13 are resolved (1, 2, 3, 4, 5, 7, 8, 10) and 5 are open. The 220 parity statuses: no status of the 220 changed (176 fixed, 23 fixed-ui-unverified, 0 blocked-needs-decision, 13 wont-fix, 1 cannot-reproduce, 7 no-longer-divergent; EXP-21 was never wont-fix: it stays fixed-ui-unverified). Blockers B-004, B-009 and B-010 unchanged. M2 not started.",
-  "overall_status": "parity_fixes_done_host_tested_ci_built_eleven_device_checks_passed_23_items_unverified_on_device_m1_parity_passes_2_and_3_and_job_11_built_host_tested_ci_built_and_67_device_checks_pending_merged_unverified",
+  "overall_status": "parity_fixes_done_host_tested_ci_built_eleven_device_checks_passed_23_items_unverified_on_device_m1_parity_passes_2_and_3_and_job_11_built_host_tested_ci_built_and_67_device_checks_pending_merged_unverified_parity_pass_4_ported_host_tested_uncommitted_no_ci_no_device",
   "status_vocabulary": [
     "Implemented-matches-Windows",
     "Implemented-matches-Windows-except-decisions",
@@ -1656,8 +1656,8 @@
     "job11_note": "Updated 2026-11-28 (job 11): the counts of this block are those of parity pass 3 (176 / 23 / 13 / 0 / 1 / 7); the split after job 11: no status of the 220 changed (176 fixed, 23 fixed-ui-unverified, 0 blocked-needs-decision, 13 wont-fix, 1 cannot-reproduce, 7 no-longer-divergent; EXP-21 was never wont-fix: it stays fixed-ui-unverified). EXP-21's alert wording is now the Windows wording (owner decision of 2026-11-28); the item stays on the fixed-ui-unverified list."
   },
   "tests": {
-    "total": 3009,
-    "total_with_boolean": 3021,
+    "total": 3017,
+    "total_with_boolean": 3029,
     "harness_selftests": 10,
     "ios_behavior_tests": 2999,
     "ios_behavior_tests_before_job": 0,
@@ -2175,7 +2175,16 @@
       "note": "2975 -> 3009 on MSVC (2987 -> 3021 with Manifold, derived: the 12 Manifold-only tests are unchanged and were not re-run); Browser 67 -> 91 (+24: test_failure_text.cpp, FailureText: 23 plus TheKindValuesAreTheNSErrorCodes), Settings 141 -> 150 (+9: Und09_NegativeGroup in test_negative_press.cpp), Import 307 -> 308 (+1: OspFlow.ATemporaryFolderThatCannotBeCreatedFailsTheImportWithTheSharedDiagnostic); Persistence 957 -> 957 (layer title and failure tests edited in place, the page-delete reload pin in test_page_menu_rules.cpp:233-241 changed and renamed ...AndNeverShowsTheReason); Conditions, Export, Formatting, Geometry, Harness, Meshing, Parsers and Quantities unchanged"
     },
     "run_date_boolean": "2026-11-27 (parity pass 3; the Manifold configuration was not re-run in job 11)",
-    "run_note_job11": "Updated 2026-11-28 (job 11): the MSVC Debug run of the code tip is 3009 of 3009 in 12 of 12 areas; no clang run with fused multiply-add and no Manifold build in job 11 (disk rule; the last clang run is that of pass 3, 12 of 12 areas; the last Manifold run is 2987 of 2987 in pass 3); the CI AppleClang arm64 run 46106919801 (Manifold stub; GitHub run 46106919801 on the code tip 7a8b600: success on the first attempt (created 2026-11-28 04:18:30 UTC, finished 04:28:43 UTC, 10 min 13 s; host tests 12 of 12; BUILD SUCCEEDED; the 9 first-party warnings of the baseline, none new); IPA check: IPA 2,169,449 bytes, executable 5,688,192 bytes, checked locally: ALL CHECKS PASSED (bundle id com.fabian.ostvisualizer, MinimumOSVersion 16.0, thin arm64 minos 16.0.0, ldid ad-hoc signature with all 1372 page hashes, entitlements get-task-allowed only, the job-11 strings present)) is the clang check of this code; the 12 Manifold-only tests are local only."
+    "run_note_job11": "Updated 2026-11-28 (job 11): the MSVC Debug run of the code tip is 3009 of 3009 in 12 of 12 areas; no clang run with fused multiply-add and no Manifold build in job 11 (disk rule; the last clang run is that of pass 3, 12 of 12 areas; the last Manifold run is 2987 of 2987 in pass 3); the CI AppleClang arm64 run 46106919801 (Manifold stub; GitHub run 46106919801 on the code tip 7a8b600: success on the first attempt (created 2026-11-28 04:18:30 UTC, finished 04:28:43 UTC, 10 min 13 s; host tests 12 of 12; BUILD SUCCEEDED; the 9 first-party warnings of the baseline, none new); IPA check: IPA 2,169,449 bytes, executable 5,688,192 bytes, checked locally: ALL CHECKS PASSED (bundle id com.fabian.ostvisualizer, MinimumOSVersion 16.0, thin arm64 minos 16.0.0, ldid ad-hoc signature with all 1372 page hashes, entitlements get-task-allowed only, the job-11 strings present)) is the clang check of this code; the 12 Manifold-only tests are local only.",
+    "parity_pass_4": {
+      "total_before": 3009,
+      "total_after": 3017,
+      "with_boolean_derived": 3029,
+      "Browser": "91->96",
+      "Import": "308->311",
+      "run": "MSVC Debug, 12 of 12 areas, 2026-12-21",
+      "not_run": "clang, Manifold, CI"
+    }
   },
   "verification": [
     {
@@ -2400,7 +2409,16 @@
         "the Manifold-only tests (12) and a local clang run: not re-run in job 11 (disk rule); 3021 is derived",
         "the Windows sentences were read from the Windows sources at d1c430a, not seen in a running Windows app in this job"
       ]
-    }
+    },
+    "parity_pass_4": [
+      "the Objective-C++ of this pass was compiled by nothing. `Services/ImportService.mm` (the read-failure kind takes the format; the store and schema failures answer `Unexpected`) and the comment in `Services/ImportService.h`. The stub syntax check of the earlier jobs (`check_objc`) needs the zig toolchain, which is not on this computer, and the job was told not to install tools. GitHub \"Build IPA\" compiles it against the real SDK once the owner pushes.",
+      "GitHub \"Build IPA\": not run (nothing was pushed). To do: commit, push, wait for the run, check the host-test step (12 of 12 areas on AppleClang; expected 3017 tests in total) and `BUILD SUCCEEDED`, then run the IPA verifier on the artifact (bundle id `com.fabian.ostvisualizer`, MinimumOSVersion 16.0, arm64, `ldid` signature with `get-task-allowed` only).",
+      "the clang host build (fused multiply-add) and the Manifold build: not run; the changed code has no floating point and no boolean operation, so 3029 with Manifold is derived.",
+      "anything on a device: the six new rows P5-01 to P5-06 of `DEVICE_CHECKS.md` (import alerts per cause, DOCTYPE refusal). They are not part of the owner waiver of 2026-11-28 and have no build yet.",
+      "the unexpected sentence and the invalid-references sentence on a device: they need a failing database, a full disk or a hand-damaged file; host tests only.",
+      "the ruff commits of Windows (`8d628058`, `4fc0681f`, `6ee4760c`, `1adb24bb`): their message says behaviour-identical apart from the listed exceptions; that was accepted. Read in full: the importers, `xml_documents.py`, `import_result.py`, the two import callers, the overlay modules, `page_operations.py`, `viewer.html`; every iOS string literal was compared with the Windows texts of both ends of the range.",
+      "no independent review of this pass."
+    ]
   },
   "systems": [
     {
@@ -3729,7 +3747,33 @@
     ],
     "owner_questions_parity_2_note": "Updated 2026-11-27 (parity pass 2): thirteen questions with defaults, numbered as in PARITY_DIVERGENCES.json (parity2.ownerQuestions), PARITY_MAP.md (section \"Parity pass 2\"), PORTING_BLOCKERS.md, PORTING_LOG.md and PORTING_STATUS.md (1 to 7 are the original seven of this pass, 8 to 13 further points); they are outside the 32 owner-note entries, which after pass 2 stand at 7 resolved or closed (a, c, d, e, f, g, k), 2 informational (j, o) and 23 open (it was 4 / 2 / 26 after job 7; pass 3 update: owner note b is resolved, so 8 resolved or closed (a, b, c, d, e, f, g, k), 2 informational (j, o) and 22 open, and only n still asks the owner something); owner note c is closed because Windows shows an alert and iOS now shows it too, k is closed as parity (Windows fixed the items in 0a24294); blockers B-004, B-009 and B-010 are unchanged.",
     "owner_questions_parity_3_note": "Updated 2026-11-27 (parity pass 3): of the thirteen questions of parity pass 2 (numbering of PORTING_BLOCKERS.md, unchanged) Q2 (the undo/redo failure alert: ported), Q3 (the condition delete wording: iOS follows Windows), Q8 (the report of the possible Windows defects) and Q10 (owner note b: ported, with an iOS store guard) are resolved; the metric width, the unoffered quantity not clearable and CB-12 are fixed on Windows, and pass 3 found three new candidates (the missing scope guard in update_layer_show, plan_view_action_handler.py:1577 and :1707-1710); the others (Q1, Q4, Q5, Q6, Q7, Q9, Q11, Q12, Q13) stay open with their defaults. Owner notes by the counting rule of the pass-2 note: 32 entries, 8 resolved or closed (a, b, c, d, e, f, g, k), 2 informational (j, o) and 22 open; of the owner notes only n still asks the owner something. Blockers B-004, B-009 and B-010 are unchanged.",
-    "owner_questions_job11_note": "Updated 2026-11-28 (job 11): the owner decided three of the thirteen questions of parity pass 2 (numbering of PORTING_BLOCKERS.md, unchanged): Q1 (EXP-21: the Windows wording is adopted), Q4 (the layer refresh alert title: the Windows dialog titles are taken) and Q5 (Count as Negative on a group: the Windows rule, ported in Core). Resolved earlier: Q2, Q3, Q8, Q10. Still open after the decisions: 5 of the 13 (Q6 the Set Scale overflow text, Q9 the name length counting, Q11 owner note n, Q12 the title of the \"no layers of its own\" alert, Q13 the stray-quote withdrawal), all with their defaults; Q7 (the merge order) is RESOLVED by the owner's instruction of 2026-11-28 (merge `ios-parity-sync-2` into `main` by a pull request merge commit with the stated waiver of the device results), so 8 of the 13 are resolved (1, 2, 3, 4, 5, 7, 8, 10) and 5 are open. Blockers B-004, B-009 and B-010 are unchanged."
+    "owner_questions_job11_note": "Updated 2026-11-28 (job 11): the owner decided three of the thirteen questions of parity pass 2 (numbering of PORTING_BLOCKERS.md, unchanged): Q1 (EXP-21: the Windows wording is adopted), Q4 (the layer refresh alert title: the Windows dialog titles are taken) and Q5 (Count as Negative on a group: the Windows rule, ported in Core). Resolved earlier: Q2, Q3, Q8, Q10. Still open after the decisions: 5 of the 13 (Q6 the Set Scale overflow text, Q9 the name length counting, Q11 owner note n, Q12 the title of the \"no layers of its own\" alert, Q13 the stray-quote withdrawal), all with their defaults; Q7 (the merge order) is RESOLVED by the owner's instruction of 2026-11-28 (merge `ios-parity-sync-2` into `main` by a pull request merge commit with the stated waiver of the device results), so 8 of the 13 are resolved (1, 2, 3, 4, 5, 7, 8, 10) and 5 are open. Blockers B-004, B-009 and B-010 are unchanged.",
+    "owner_questions_parity_4_2026_12_21": [
+      {
+        "id": "Q4-1",
+        "question": "HTML export: fit the near and far planes like the Windows viewer?",
+        "default": "not ported: the iOS viewer keeps its fixed planes",
+        "state": "open"
+      },
+      {
+        "id": "Q4-2",
+        "question": "Projects screen: add the Windows filter bar?",
+        "default": "not built",
+        "state": "open"
+      },
+      {
+        "id": "Q4-3",
+        "question": "Overlays: do Align (3 points), Reset and the vector PDF export join the plan?",
+        "default": "recorded as inputs in 5.12 and 5.15; the M3 and M4 scope lists are unchanged (no Align, no Reset on iOS)",
+        "state": "open"
+      },
+      {
+        "id": "Q4-4",
+        "question": "Layers sheet: delete several layers at once?",
+        "default": "not built: one layer at a time",
+        "state": "open"
+      }
+    ]
   },
   "decisions_2026_11_19": {
     "date": "2026-11-19",
@@ -5250,6 +5294,22 @@
       "owner_waiver": "the owner accepts \"Not run\" for all 67 pending device rows (M1-01 to M1-20, the 23 carried rows, P2-01 to P2-11, P3-01 to P3-05 and P4-01 to P4-08) so that the branch can be merged; they are recorded as \"pending, merged unverified\" and never as Pass; the owner sends the results later and fixes go on a NEW branch from main",
       "ipa": "all device rows are to be run on the IPA of the FINAL CI run of job 11 (it contains M1, pass 2, pass 3 and job 11)",
       "note": "Updated 2026-11-28 (job 11): none of the 67 rows is recorded as Pass or Fail; every one is reported as pending, merged unverified."
+    },
+    "parity_pass_4_device_checks": {
+      "rows": [
+        "P5-01",
+        "P5-02",
+        "P5-03",
+        "P5-04",
+        "P5-05",
+        "P5-06"
+      ],
+      "replaces": {
+        "P4-02": "P5-01",
+        "P4-04": "P5-02"
+      },
+      "status": "pending, no build yet (not covered by the owner waiver of 2026-11-28)",
+      "file": "DEVICE_CHECKS.md, section 'Parity pass 4 checks (new on 2026-12-21)'"
     }
   },
   "active_blockers": [
@@ -6782,5 +6842,83 @@
       "PORTING_PLAN.md and PORTING_MAP.md (only the sentences job 11 made false)",
       "PARITY_MAP.md, PARITY_DIVERGENCES.json, PORTING_BLOCKERS.md, NEW_FEATURES_PLAN.md, DEVICE_CHECKS.md (other agents)"
     ]
+  },
+  "overall_status_before_parity4": "parity_fixes_done_host_tested_ci_built_eleven_device_checks_passed_23_items_unverified_on_device_m1_parity_passes_2_and_3_and_job_11_built_host_tested_ci_built_and_67_device_checks_pending_merged_unverified",
+  "parity_pass_4_2026_12_21": {
+    "date": "2026-12-21",
+    "job": "job 12 (parity pass 4)",
+    "branch": "ios-parity-sync-2 at 02301ed (tree identical to main c95f721); working tree only, NOT committed, NOT pushed",
+    "windows": {
+      "range": "d1c430a..6122c2ec",
+      "commits": 47,
+      "files": 1525,
+      "head": "6122c2ec",
+      "note": "read-only; another process changed the Windows working tree during the pass (build scripts), untouched by this job. They were committed on Windows during the pass as d9c61645 (2026-12-21 16:16, \"Add Windows version information to the Nuitka builds\": 14 files, build scripts, their tests and documents), which is WINDOWS-ONLY (packaging of the Windows executables) and changes nothing this pass looked at; the parity point of this pass is 6122c2ec and the next pass can start from d9c61645.",
+      "commit_after_range": "d9c61645 (WINDOWS-ONLY, Nuitka version information)"
+    },
+    "method": "one session, no worktree, no stash; tests first; every changed file keeps its line endings",
+    "counts": {
+      "PORT": 3,
+      "UNCERTAIN": 5,
+      "WINDOWS-ONLY": 39,
+      "ported": 2,
+      "already_same": 1
+    },
+    "ported": [
+      "b9cf8c8c: the import alerts name the cause (Core/Domain/FailureText, Core/Import/ImportDiagnostics.hpp, Services/ImportService.mm)",
+      "6ee4760c: every XML document with a DOCTYPE is refused (Core/Import/XmlNormalizer)"
+    ],
+    "already_same": [
+      "1adb24bb: OBJ and MTL are UTF-8",
+      "b9cf8c8c: layer toggle and swap guards, all-or-nothing layer delete, DXF write-failure sentence"
+    ],
+    "not_ported": [
+      {
+        "id": "Q4-1",
+        "question": "HTML export: fit the near and far planes like the Windows viewer?",
+        "default": "not ported: the iOS viewer keeps its fixed planes"
+      },
+      {
+        "id": "Q4-2",
+        "question": "Projects screen: add the Windows filter bar?",
+        "default": "not built"
+      },
+      {
+        "id": "Q4-3",
+        "question": "Overlays: do Align (3 points), Reset and the vector PDF export join the plan?",
+        "default": "recorded as inputs in 5.12 and 5.15; the M3 and M4 scope lists are unchanged (no Align, no Reset on iOS)"
+      },
+      {
+        "id": "Q4-4",
+        "question": "Layers sheet: delete several layers at once?",
+        "default": "not built: one layer at a time"
+      }
+    ],
+    "status_counts": "unchanged: 176 fixed / 23 fixed-ui-unverified / 0 blocked-needs-decision / 13 wont-fix / 1 cannot-reproduce / 7 no-longer-divergent",
+    "tests": {
+      "msvc_before": 3009,
+      "msvc_after": 3017,
+      "with_boolean_derived": 3029,
+      "red_first": "Browser 8 failed of 96, Import 5 failed of 311 before the implementation"
+    },
+    "verification_done": [
+      "host tests on MSVC (Debug): 12 of 12 areas, 3017 tests",
+      "git diff --check",
+      "line endings of every changed file",
+      "sha256 of the real Windows databases and settings before and after"
+    ],
+    "verification_not_done": [
+      "any compile of the Objective-C++ change",
+      "GitHub Build IPA",
+      "clang and Manifold host builds",
+      "device rows P5-01 to P5-06",
+      "independent review"
+    ],
+    "milestones": {
+      "M1": "done, merged (c95f721)",
+      "M2": "not started",
+      "M3": "not started",
+      "M4": "not started"
+    }
   }
 }
