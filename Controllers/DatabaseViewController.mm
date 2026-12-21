@@ -5,14 +5,29 @@
 #include "../Core/Domain/BrowserRules.hpp"
 #include "../Core/Domain/DatabaseHierarchy.hpp"
 #include "../Core/Domain/FailureText.hpp"
+#include "../Core/Domain/ProjectFilter.hpp"
 #include "../Core/Domain/RenderConfig.hpp"
 #include <string>
+#include <vector>
 
 @interface DatabaseViewController () <
-    UITableViewDataSource, UITableViewDelegate, UIDocumentPickerDelegate>
+    UITableViewDataSource, UITableViewDelegate, UIDocumentPickerDelegate,
+    UISearchResultsUpdating>
 @property(nonatomic, strong) UITableView *tableView;
+// The list as it was loaded. The table shows folderGroups / orphanBids, which are this list with the Projects filter applied
+// (the same objects when no filter is active).
+@property(nonatomic, strong) NSArray<NSDictionary *> *allFolderGroups;
+@property(nonatomic, strong) NSArray<NSDictionary *> *allOrphanBids;
 @property(nonatomic, strong) NSArray<NSDictionary *> *folderGroups;
 @property(nonatomic, strong) NSArray<NSDictionary *> *orphanBids;
+// The Projects filter (Windows 831c1d6b, the Project Name box): the search field of the navigation bar and the line above the
+// list ("2 of 7 projects", "No projects match the filters.").
+@property(nonatomic, strong) UISearchController *searchController;
+@property(nonatomic, strong) UIView *filterStatusView;
+@property(nonatomic, strong) UILabel *filterStatusLabel;
+@property(nonatomic, assign) BOOL filterActive;
+// The filter text the list shows now (UIKit also reports the search field when its text did not change).
+@property(nonatomic, copy) NSString *appliedFilterText;
 @property(nonatomic, strong) NSMutableSet<NSString *> *expandedFolderUIDs;
 // Why the project list could not be read (nil when it could): shown once the screen is visible.
 @property(nonatomic, copy) NSString *loadError;
@@ -23,7 +38,10 @@ static NSString *OSTNS(const std::string &text) {
   return [NSString stringWithUTF8String:text.c_str()] ?: @"";
 }
 
-@implementation DatabaseViewController
+@implementation DatabaseViewController {
+  // Which folders were open before the filter became active (Core/Domain/ProjectFilter.hpp).
+  ost_domain::ProjectFilterExpansion _filterExpansion;
+}
 
 - (void)viewDidLoad {
   [super viewDidLoad];
@@ -70,6 +88,35 @@ static NSString *OSTNS(const std::string &text) {
         constraintEqualToAnchor:self.view.trailingAnchor],
   ]];
 
+  // The Project Name box of the Windows filter bar as the search field of the navigation bar. Its Cancel button and its clear
+  // button empty the text, which clears the filter.
+  _searchController =
+      [[UISearchController alloc] initWithSearchResultsController:nil];
+  _searchController.searchResultsUpdater = self;
+  _searchController.obscuresBackgroundDuringPresentation = NO;
+  _searchController.searchBar.placeholder =
+      OSTNS(ost_domain::PROJECT_FILTER_LABEL_PROJECT_NAME);
+  _searchController.searchBar.accessibilityHint =
+      OSTNS(ost_domain::PROJECT_FILTER_TOOLTIP_PROJECT_NAME);
+  _searchController.searchBar.autocapitalizationType =
+      UITextAutocapitalizationTypeNone;
+  _searchController.searchBar.autocorrectionType = UITextAutocorrectionTypeNo;
+  self.navigationItem.searchController = _searchController;
+  self.navigationItem.hidesSearchBarWhenScrolling = NO;
+  self.definesPresentationContext = YES;
+
+  _filterStatusView =
+      [[UIView alloc] initWithFrame:CGRectMake(0, 0, 320, 32)];
+  _filterStatusLabel = [[UILabel alloc]
+      initWithFrame:CGRectInset(_filterStatusView.bounds, 20, 0)];
+  _filterStatusLabel.autoresizingMask =
+      UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+  _filterStatusLabel.font = [UIFont systemFontOfSize:13];
+  _filterStatusLabel.textColor = [UIColor secondaryLabelColor];
+  _filterStatusLabel.adjustsFontSizeToFitWidth = YES;
+  _filterStatusLabel.minimumScaleFactor = 0.7;
+  [_filterStatusView addSubview:_filterStatusLabel];
+
   [[NSNotificationCenter defaultCenter]
       addObserver:self
          selector:@selector(_dataChanged)
@@ -96,6 +143,7 @@ static NSString *OSTNS(const std::string &text) {
 }
 
 - (void)dealloc {
+  [NSObject cancelPreviousPerformRequestsWithTarget:self];
   [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
@@ -108,21 +156,149 @@ static NSString *OSTNS(const std::string &text) {
   self.loadError = hierarchy ? nil
                              : OSTNS(ost_domain::load_failure_reason(
                                    ost_domain::LoadTarget::Database));
-  _folderGroups = hierarchy[@"folders"] ?: @[];
-  _orphanBids = hierarchy[@"orphan_bids"] ?: @[];
-  [_tableView reloadData];
+  _allFolderGroups = hierarchy[@"folders"] ?: @[];
+  _allOrphanBids = hierarchy[@"orphan_bids"] ?: @[];
+  // The filter text stays across reloads (import, delete, move, coming back from a bid): the new list is filtered again.
+  [self _applyFilter];
   [self _presentLoadErrorIfVisible];
+}
+
+#pragma mark - Projects Filter
+
+static std::string OSTStd(NSString *text) {
+  const char *utf8 = [text UTF8String];
+  return utf8 ? std::string(utf8) : std::string();
+}
+
+static ost_domain::BidSummary OSTBidSummary(NSDictionary *bid) {
+  ost_domain::BidSummary summary;
+  summary.bid_uid = OSTStd(bid[@"uid"]);
+  summary.name = OSTStd(bid[@"name"]);
+  return summary;
+}
+
+// The search field changed. Like the Windows box the list is filtered 200 ms after the last key; an emptied box (the clear or
+// Cancel button) clears the filter at once.
+- (void)updateSearchResultsForSearchController:
+    (UISearchController *)searchController {
+  [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                           selector:@selector(_applyFilter)
+                                             object:nil];
+  NSString *text = searchController.searchBar.text ?: @"";
+  if ([text isEqualToString:self.appliedFilterText ?: @""])
+    return;
+  if (text.length == 0) {
+    [self _applyFilter];
+    return;
+  }
+  [self performSelector:@selector(_applyFilter)
+             withObject:nil
+             afterDelay:ost_domain::PROJECT_FILTER_DEBOUNCE_MS / 1000.0];
+}
+
+// Shows the loaded list through the filter text. Which bids and folders match, the status line and the open folders are decided
+// by Core/Domain/ProjectFilter; this method only turns the result into the arrays the table reads.
+- (void)_applyFilter {
+  [NSObject cancelPreviousPerformRequestsWithTarget:self
+                                           selector:@selector(_applyFilter)
+                                             object:nil];
+  NSArray<NSDictionary *> *allFolders = _allFolderGroups ?: @[];
+  NSArray<NSDictionary *> *allOrphans = _allOrphanBids ?: @[];
+
+  ost_domain::DatabaseHierarchy hierarchy;
+  hierarchy.folders.reserve(allFolders.count);
+  for (NSDictionary *group in allFolders) {
+    ost_domain::FolderGroup folder;
+    folder.folder.uid = OSTStd(group[@"uid"]);
+    folder.folder.name = OSTStd(group[@"name"]);
+    NSArray<NSDictionary *> *bids = group[@"bids"];
+    folder.bids.reserve(bids.count);
+    for (NSDictionary *bid in bids)
+      folder.bids.push_back(OSTBidSummary(bid));
+    hierarchy.folders.push_back(std::move(folder));
+  }
+  hierarchy.orphan_bids.reserve(allOrphans.count);
+  for (NSDictionary *bid in allOrphans)
+    hierarchy.orphan_bids.push_back(OSTBidSummary(bid));
+
+  NSString *filterText = _searchController.searchBar.text ?: @"";
+  self.appliedFilterText = filterText;
+  const ost_domain::ProjectFilterResult result =
+      ost_domain::filter_hierarchy(hierarchy, OSTStd(filterText));
+  _filterActive = result.active;
+
+  if (!result.active) {
+    _folderGroups = allFolders;
+    _orphanBids = allOrphans;
+  } else {
+    NSMutableArray<NSDictionary *> *folders =
+        [NSMutableArray arrayWithCapacity:result.folders.size()];
+    for (const auto &shown : result.folders) {
+      NSDictionary *group = allFolders[shown.folder_index];
+      NSArray<NSDictionary *> *bids = group[@"bids"];
+      if (shown.bid_indices.size() == bids.count) {
+        [folders addObject:group];
+        continue;
+      }
+      NSMutableArray<NSDictionary *> *shownBids =
+          [NSMutableArray arrayWithCapacity:shown.bid_indices.size()];
+      for (const size_t index : shown.bid_indices)
+        [shownBids addObject:bids[index]];
+      NSMutableDictionary *shownGroup = [group mutableCopy];
+      shownGroup[@"bids"] = shownBids;
+      [folders addObject:shownGroup];
+    }
+    NSMutableArray<NSDictionary *> *orphans =
+        [NSMutableArray arrayWithCapacity:result.orphan_bid_indices.size()];
+    for (const size_t index : result.orphan_bid_indices)
+      [orphans addObject:allOrphans[index]];
+    _folderGroups = folders;
+    _orphanBids = orphans;
+  }
+
+  // Folders with a shown bid are open while a filter is active; the folders that were open before it come back when it clears.
+  std::vector<std::string> expanded;
+  expanded.reserve(_expandedFolderUIDs.count);
+  for (NSString *uid in _expandedFolderUIDs)
+    expanded.push_back(OSTStd(uid));
+  expanded = ost_domain::expansion_for_filter(_filterExpansion, expanded,
+                                              hierarchy, result);
+  [_expandedFolderUIDs removeAllObjects];
+  for (const std::string &uid : expanded)
+    [_expandedFolderUIDs addObject:OSTNS(uid)];
+
+  if (result.active) {
+    _filterStatusLabel.text =
+        OSTNS(ost_domain::project_filter_status_text(result));
+    CGRect frame = _filterStatusView.frame;
+    frame.size.width = _tableView.bounds.size.width;
+    _filterStatusView.frame = frame;
+    _tableView.tableHeaderView = _filterStatusView;
+  } else {
+    _tableView.tableHeaderView = nil;
+  }
+  [_tableView reloadData];
 }
 
 - (void)_presentLoadErrorIfVisible {
   if (!self.loadError || !self.isViewLoaded || !self.view.window ||
-      self.presentedViewController)
+      [self _dialogPresenter].presentedViewController)
     return;
   [self _presentDialogText:ost_domain::load_failure_text(
                                "Projects", std::string([self.loadError UTF8String]))];
 }
 
 #pragma mark - Dialogs
+
+// An active search field is itself presented by this screen, and a controller that is presenting cannot present a second one:
+// while the filter box is active, the alerts, menus and the file picker are presented from the search controller.
+- (UIViewController *)_dialogPresenter {
+  UIViewController *presented = self.presentedViewController;
+  if (presented && presented == _searchController &&
+      !presented.isBeingDismissed)
+    return presented;
+  return self;
+}
 
 - (void)_presentAlertWithTitle:(NSString *)title message:(NSString *)message {
   UIAlertController *alert =
@@ -132,7 +308,7 @@ static NSString *OSTNS(const std::string &text) {
   [alert addAction:[UIAlertAction actionWithTitle:@"OK"
                                             style:UIAlertActionStyleDefault
                                           handler:nil]];
-  [self presentViewController:alert animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)_presentDialogText:(const ost_domain::DialogText &)text {
@@ -168,7 +344,7 @@ static NSString *OSTNS(const std::string &text) {
                                handler:^(UIAlertAction *a) {
                                  confirm();
                                }]];
-  [self presentViewController:alert animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:alert animated:YES completion:nil];
 }
 
 - (NSString *)_displayNameOfFolder:(NSDictionary *)group {
@@ -203,7 +379,7 @@ static NSString *OSTNS(const std::string &text) {
                               asCopy:YES];
   picker.delegate = self;
   picker.allowsMultipleSelection = NO;
-  [self presentViewController:picker animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:picker animated:YES completion:nil];
 }
 
 - (void)documentPicker:(UIDocumentPickerViewController *)controller
@@ -233,7 +409,7 @@ static NSString *OSTNS(const std::string &text) {
       [alert addAction:[UIAlertAction actionWithTitle:@"OK"
                                                 style:UIAlertActionStyleDefault
                                               handler:nil]];
-      [self presentViewController:alert animated:YES completion:nil];
+      [[self _dialogPresenter] presentViewController:alert animated:YES completion:nil];
     }
   }
 }
@@ -278,7 +454,7 @@ static NSString *OSTNS(const std::string &text) {
                                  }
                                  [strongSelf _reloadHierarchy];
                                }]];
-  [self presentViewController:alert animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:alert animated:YES completion:nil];
 }
 
 - (void)_renameFolderAtSection:(NSInteger)section {
@@ -329,7 +505,7 @@ static NSString *OSTNS(const std::string &text) {
                                  }
                                  [strongSelf _reloadHierarchy];
                                }]];
-  [self presentViewController:alert animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:alert animated:YES completion:nil];
 }
 
 // Windows _delete_projects: only an EMPTY folder is deleted. A folder that still has bids gets the warning and nothing is written;
@@ -592,10 +768,11 @@ static NSString *OSTNS(const std::string &text) {
                                              [strongSelf _reloadHierarchy];
                                            }]];
                      } else {
-                       if (strongSelf->_folderGroups.count > 0) {
+                       // Every loaded folder is a target, also the ones the Projects filter hides.
+                       if (strongSelf->_allFolderGroups.count > 0) {
                          NSMutableArray<UIAction *> *folderActions =
                              [NSMutableArray array];
-                         for (NSDictionary *group in strongSelf->_folderGroups) {
+                         for (NSDictionary *group in strongSelf->_allFolderGroups) {
                            NSString *folderUID = group[@"uid"];
                            // The trash folder is no target of a move (found by its UID, BRW-02).
                            if ([strongSelf _isDeletedBidsFolderUID:folderUID])
@@ -733,6 +910,9 @@ static NSString *OSTNS(const std::string &text) {
 - (NSString *)tableView:(UITableView *)tableView
     titleForFooterInSection:(NSInteger)section {
   if (_folderGroups.count == 0 && _orphanBids.count == 0 && section == 0) {
+    // With an active filter the line above the list says "No projects match the filters.".
+    if (_filterActive)
+      return nil;
     return @"No projects imported yet.\nTap Import to add an .ost or .osp "
            @"file.";
   }
@@ -810,7 +990,7 @@ static NSString *OSTNS(const std::string &text) {
     sheet.popoverPresentationController.sourceRect = button.bounds;
   }
 
-  [self presentViewController:sheet animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:sheet animated:YES completion:nil];
 }
 
 #pragma mark - Settings
@@ -869,7 +1049,7 @@ static NSString *OSTNS(const std::string &text) {
         self.navigationItem.leftBarButtonItem;
   }
 
-  [self presentViewController:sheet animated:YES completion:nil];
+  [[self _dialogPresenter] presentViewController:sheet animated:YES completion:nil];
 }
 
 @end

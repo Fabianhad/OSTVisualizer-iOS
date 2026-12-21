@@ -383,6 +383,77 @@ TEST(ThreeJsViewer, ViewerLoadsTheThreeVersionOfTheWindowsViewer)
     CHECK(html.find("three@0.152.0") == std::string::npos);
 }
 
+// ---------------------------------------------------------------- near / far fit (Windows a2c32217)
+TEST(ThreeJsViewer, NearAndFarPlanesAreFittedLikeTheWindowsViewer)
+{
+    // Windows viewer.html (a2c32217): the near plane follows the nearest drawn object every frame and the far plane is
+    // fitted to the scene, so a 24-bit depth buffer keeps hidden faces hidden when the camera is far away. The fixed
+    // planes 0.1 / 100000 of the old iOS page let a column show through an 8 in slab from 6000 in away and cut the model
+    // off beyond 100000 in. The constants and the order of the calls are the ones of the Windows page.
+    ScratchDir dir("three_clipping");
+    ost_geometry::ThreeJSWriter w;
+    w.add_mesh(triangle_ios(0, 0, 0, 1, 0, 0, 0, 0, -1), "m", 1.0f, 0.0f, 0.0f);
+    const std::string html = compact_code(save_page(dir, w));
+    auto has = [&](const std::string &code) { return html.find(compact_code(code)) != std::string::npos; };
+    CHECK(html.find(compact_code("0.1, 100000")) == std::string::npos);
+    // the clipping volume (the page keeps the trailing commas of the Windows page, which is formatted by prettier)
+    CHECK(has("const depthPadding = Math.max(radius * 0.05, 1.0);"));
+    CHECK(has("const nearBoxPadding = Math.max(radius * 0.02, 0.5);"));
+    CHECK(has("minNear: Math.max(radius / 10000.0, 0.01),"));
+    CHECK(has("const fallbackRadius = 1000.0;"));
+    CHECK(has("const radius = Math.max(sphere.radius, 1.0);"));
+    // the camera and the zoom-out limit
+    CHECK(has("new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, sceneClippingBounds.minNear, "
+              "sceneClippingBounds.radius * 10.0,);"));
+    CHECK(has("controls.maxDistance = Math.max(sceneClippingBounds.radius * 100.0, 1.0);"));
+    // the near plane from the nearest drawn object
+    CHECK(has("scene.traverseVisible((object) => {"));
+    CHECK(has("nearest = Math.min(nearest, box.distanceToPoint(camera.position));"));
+    CHECK(has("const halfDiagonal = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5) * "
+              "Math.hypot(1, camera.aspect),);"));
+    CHECK(has("const nearFactor = Math.min(0.5, Math.cos(halfDiagonal) * 0.9);"));
+    CHECK(has("? Math.max(sceneClippingBounds.minNear, nearestDrawn * nearFactor) : sceneClippingBounds.minNear;"));
+    // the two fits
+    CHECK(has("nextNear = Math.max(baseNear, depthRange.nearest - sceneClippingBounds.depthPadding);"));
+    CHECK(has("nextFar = Math.max(nextNear + sceneClippingBounds.radius * 0.25, depthRange.farthest + "
+              "sceneClippingBounds.depthPadding, nextNear + 1.0,);"));
+    CHECK(has("const outsideNear = distanceToCenter - sceneClippingBounds.radius * 1.5;"));
+    CHECK(has("nextFar = Math.max(nextNear + sceneClippingBounds.radius * 3.0, distanceToCenter + "
+              "sceneClippingBounds.radius * 1.5,);"));
+    CHECK(has("const nearThreshold = Math.max(nextNear * 0.001, 0.001);"));
+    CHECK(has("const farThreshold = Math.max(nextFar * 0.001, 0.01);"));
+    // when it runs: once after the meshes exist, every frame after the controls, and on a resize
+    CHECK(has("function animate() { requestAnimationFrame(animate); controls.update(); updateCameraClipping(); "
+              "renderer.render(scene, camera); }"));
+    CHECK(has("camera.aspect = window.innerWidth / window.innerHeight; updateCameraClipping(true);"));
+    const size_t meshes = html.find(compact_code("sceneData.geometries.forEach(g => {"));
+    const size_t first_fit = html.find(compact_code("\nupdateCameraClipping(true);\nfunction animate()"));
+    CHECK(meshes != std::string::npos);
+    CHECK(first_fit != std::string::npos);
+    CHECK(meshes < first_fit);
+    // nothing of the Windows edge lines or of the page plane came along: this page draws neither
+    CHECK(html.find("updateEdgePixelSpan") == std::string::npos);
+    CHECK(html.find("getPagePlaneBox") == std::string::npos);
+    CHECK(html.find("polygonOffset") == std::string::npos);
+}
+
+TEST(ThreeJsViewer, SceneJsonKeepsItsKeysWithTheClippingFit)
+{
+    // The clipping volume is computed in the page from the vertices of the geometries (the same minimum and maximum as
+    // the "bounds" of the Windows scene), so the scene text stays the one of SceneJsonEqualsTheWindowsJsonDumpsText.
+    ScratchDir dir("three_clipping_keys");
+    ost_geometry::ThreeJSWriter w;
+    w.add_mesh(triangle_ios(0, 0, 0, 1, 0, 0, 0, 0, -1), "m", 1.0f, 0.0f, 0.0f);
+    const std::string page = save_page(dir, w);
+    Json scene;
+    REQUIRE(parse_scene(page, scene));
+    CHECK(scene.get("bounds") == nullptr);
+    CHECK(scene.get("geometries") != nullptr);
+    CHECK(scene.get("camera") != nullptr);
+    CHECK(compact_code(page).find(compact_code("getSceneClippingBounds(getSceneBounds(sceneData.geometries))")) !=
+          std::string::npos);
+}
+
 // ---------------------------------------------------------------- writer contract
 TEST(ThreeJsWriter, NothingIsWrittenWithoutAMesh)
 {

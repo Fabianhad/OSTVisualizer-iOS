@@ -270,13 +270,112 @@ renderer.outputEncoding = THREE.LinearEncoding;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100000);
+
+// Near / far fit of the Windows viewer (viewer.html, a2c32217). The planes were fixed at 0.1 and 100000: with a 24-bit
+// depth buffer one depth step was about 86 in at 12000 in from the camera, so faces under a slab showed through it when
+// zoomed out, and a model farther than 100000 in was cut off. The near plane now follows the nearest drawn object every
+// frame and the far plane is fitted to the scene, with the constants of the Windows page. That page reads the box from
+// the "bounds" of its scene and adds the page plane; this scene has neither, so the box is the minimum and maximum of
+// the vertices (the same numbers as the Windows "bounds").
+function getSceneBounds(geometries) {
+    const min = [Infinity, Infinity, Infinity];
+    const max = [-Infinity, -Infinity, -Infinity];
+    (geometries || []).forEach((g) => {
+        const vertices = (g && g.vertices) || [];
+        for (let i = 0; i + 2 < vertices.length; i += 3) {
+            for (let k = 0; k < 3; k++) {
+                const value = Number(vertices[i + k]);
+                if (!Number.isFinite(value)) continue;
+                min[k] = Math.min(min[k], value);
+                max[k] = Math.max(max[k], value);
+            }
+        }
+    });
+    if (min.concat(max).some((value) => !Number.isFinite(value))) return null;
+    return { min: min, max: max };
+}
+
+function readVector3(values, fallback) {
+    if (Array.isArray(values) && values.length >= 3) {
+        const x = Number(values[0]);
+        const y = Number(values[1]);
+        const z = Number(values[2]);
+        if (Number.isFinite(x) && Number.isFinite(y) && Number.isFinite(z)) {
+            return new THREE.Vector3(x, y, z);
+        }
+    }
+    return fallback.clone();
+}
+
+function getBoxCorners(box) {
+    const min = box.min;
+    const max = box.max;
+    return [
+        new THREE.Vector3(min.x, min.y, min.z),
+        new THREE.Vector3(min.x, min.y, max.z),
+        new THREE.Vector3(min.x, max.y, min.z),
+        new THREE.Vector3(min.x, max.y, max.z),
+        new THREE.Vector3(max.x, min.y, min.z),
+        new THREE.Vector3(max.x, min.y, max.z),
+        new THREE.Vector3(max.x, max.y, min.z),
+        new THREE.Vector3(max.x, max.y, max.z),
+    ];
+}
+
+function buildClippingBounds(center, radius, box) {
+    const depthPadding = Math.max(radius * 0.05, 1.0);
+    const nearBoxPadding = Math.max(radius * 0.02, 0.5);
+    const depthBox = box.clone().expandByScalar(depthPadding);
+    const nearBox = box.clone().expandByScalar(nearBoxPadding);
+    return {
+        center: center,
+        radius: radius,
+        minNear: Math.max(radius / 10000.0, 0.01),
+        box: box,
+        depthPadding: depthPadding,
+        nearBox: nearBox,
+        depthCorners: getBoxCorners(depthBox),
+    };
+}
+
+function getSceneClippingBounds(bounds) {
+    const fallbackCenter = readVector3(sceneData.camera && sceneData.camera.target, new THREE.Vector3());
+    const fallbackRadius = 1000.0;
+    const fallbackBox = new THREE.Box3(
+        new THREE.Vector3(fallbackCenter.x - fallbackRadius, fallbackCenter.y - fallbackRadius, fallbackCenter.z - fallbackRadius),
+        new THREE.Vector3(fallbackCenter.x + fallbackRadius, fallbackCenter.y + fallbackRadius, fallbackCenter.z + fallbackRadius),
+    );
+    const buildFromBox = (box) => {
+        const sphere = new THREE.Sphere();
+        box.getBoundingSphere(sphere);
+        const radius = Math.max(sphere.radius, 1.0);
+        return buildClippingBounds(sphere.center, radius, box);
+    };
+    if (!bounds || !bounds.min || !bounds.max) {
+        return buildFromBox(fallbackBox);
+    }
+    const min = readVector3(bounds.min, fallbackCenter);
+    const max = readVector3(bounds.max, fallbackCenter);
+    if (min.x > max.x || min.y > max.y || min.z > max.z) {
+        return buildFromBox(fallbackBox);
+    }
+    return buildFromBox(new THREE.Box3(min, max));
+}
+
+const sceneClippingBounds = getSceneClippingBounds(getSceneBounds(sceneData.geometries));
+const camera = new THREE.PerspectiveCamera(
+    45,
+    window.innerWidth / window.innerHeight,
+    sceneClippingBounds.minNear,
+    sceneClippingBounds.radius * 10.0,
+);
 camera.position.set(...sceneData.camera.position);
 
 const controls = new OrbitControls(camera, canvas);
 controls.target.set(...sceneData.camera.target);
 controls.enableDamping = true;
 controls.dampingFactor = 0.05;
+controls.maxDistance = Math.max(sceneClippingBounds.radius * 100.0, 1.0);
 controls.update();
 
 function lightUniform(light) {
@@ -350,10 +449,100 @@ sceneData.geometries.forEach(g => {
     scene.add(new THREE.Mesh(geom, createNativeMaterial(g.color, g.opacity)));
 });
 
-function animate() { requestAnimationFrame(animate); controls.update(); renderer.render(scene, camera); }
+function getSceneDepthRange() {
+    if (sceneClippingBounds.nearBox.containsPoint(camera.position)) {
+        return null;
+    }
+    const viewDirection = new THREE.Vector3();
+    camera.getWorldDirection(viewDirection);
+    let nearest = Infinity;
+    let farthest = 0.0;
+    let cornersBehindCamera = 0;
+    for (const corner of sceneClippingBounds.depthCorners) {
+        const depth = corner.clone().sub(camera.position).dot(viewDirection);
+        if (depth <= sceneClippingBounds.minNear) {
+            cornersBehindCamera += 1;
+        } else {
+            nearest = Math.min(nearest, depth);
+            farthest = Math.max(farthest, depth);
+        }
+    }
+    if (
+        cornersBehindCamera > 0 ||
+        !Number.isFinite(nearest) ||
+        farthest <= 0.0 ||
+        nearest <= sceneClippingBounds.depthPadding
+    ) {
+        return null;
+    }
+    return { nearest: nearest, farthest: farthest };
+}
+
+function getNearestDrawnDistance() {
+    let nearest = Infinity;
+    scene.traverseVisible((object) => {
+        if (!object.isMesh || !object.geometry) return;
+        const cached = object.userData.clipBox;
+        let box = cached && cached.matrix.equals(object.matrixWorld) ? cached.box : null;
+        if (!box) {
+            if (!object.geometry.boundingBox) {
+                object.geometry.computeBoundingBox();
+            }
+            box = object.geometry.boundingBox.clone().applyMatrix4(object.matrixWorld);
+            object.userData.clipBox = { matrix: object.matrixWorld.clone(), box: box };
+        }
+        if (!box.isEmpty()) {
+            nearest = Math.min(nearest, box.distanceToPoint(camera.position));
+        }
+    });
+    return nearest;
+}
+
+function updateCameraClipping(force = false) {
+    const nearestDrawn = getNearestDrawnDistance();
+    const halfDiagonal = Math.atan(
+        Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5) * Math.hypot(1, camera.aspect),
+    );
+    const nearFactor = Math.min(0.5, Math.cos(halfDiagonal) * 0.9);
+    const baseNear = Number.isFinite(nearestDrawn)
+        ? Math.max(sceneClippingBounds.minNear, nearestDrawn * nearFactor)
+        : sceneClippingBounds.minNear;
+    const depthRange = getSceneDepthRange();
+    let nextNear;
+    let nextFar;
+    if (depthRange) {
+        nextNear = Math.max(baseNear, depthRange.nearest - sceneClippingBounds.depthPadding);
+        nextFar = Math.max(
+            nextNear + sceneClippingBounds.radius * 0.25,
+            depthRange.farthest + sceneClippingBounds.depthPadding,
+            nextNear + 1.0,
+        );
+    } else {
+        const distanceToCenter = camera.position.distanceTo(sceneClippingBounds.center);
+        const outsideNear = distanceToCenter - sceneClippingBounds.radius * 1.5;
+        nextNear = Math.max(baseNear, outsideNear);
+        nextFar = Math.max(
+            nextNear + sceneClippingBounds.radius * 3.0,
+            distanceToCenter + sceneClippingBounds.radius * 1.5,
+        );
+    }
+    const nearDelta = Math.abs(camera.near - nextNear);
+    const farDelta = Math.abs(camera.far - nextFar);
+    const nearThreshold = Math.max(nextNear * 0.001, 0.001);
+    const farThreshold = Math.max(nextFar * 0.001, 0.01);
+    if (force || nearDelta > nearThreshold || farDelta > farThreshold) {
+        camera.near = nextNear;
+        camera.far = nextFar;
+        camera.updateProjectionMatrix();
+    }
+}
+
+updateCameraClipping(true);
+
+function animate() { requestAnimationFrame(animate); controls.update(); updateCameraClipping(); renderer.render(scene, camera); }
 window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
+    updateCameraClipping(true);
     renderer.setSize(window.innerWidth, window.innerHeight);
 });
 animate();
